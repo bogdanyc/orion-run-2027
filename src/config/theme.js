@@ -1,0 +1,35 @@
+export const THEME = {
+  brand: {
+    name: 'ORION RUN',
+    subtitle: 'Y2K_CLUSTER // zVirt × Nova',
+    company: 'Orion soft',
+  },
+  colors: {
+    voidBlack: '#04020B',
+    deepViolet: '#110627',
+    horizonGlow: '#C026D3',
+    hotPink: '#FF2EC4',
+    neonMagenta: '#E11D9A',
+    electricViolet: '#A855F7',
+    holoCyan: '#38E8FF',
+    chromeLight: '#F8FAFC',
+    chromeMid: '#B8C2DC',
+    chromeDark: '#5B6482',
+    positive: '#38E8FF',
+    negative: '#FF2A7A',
+    gold: '#FDE047',
+  },
+  orionStars: [
+    { name: 'Betelgeuse', x: 0.34, y: 0.08, r: 2.8, color: '#FF9CE8' },
+    { name: 'Bellatrix', x: 0.56, y: 0.09, r: 2.3, color: '#BAE6FD' },
+    { name: 'Meissa', x: 0.45, y: 0.04, r: 1.7, color: '#F5D0FE' },
+    { name: 'Alnitak', x: 0.41, y: 0.145, r: 2.4, color: '#A5F3FC' },
+    { name: 'Alnilam', x: 0.46, y: 0.14, r: 2.7, color: '#FFFFFF' },
+    { name: 'Mintaka', x: 0.51, y: 0.134, r: 2.3, color: '#C4B5FD' },
+    { name: 'Saiph', x: 0.38, y: 0.205, r: 2.1, color: '#E879F9' },
+    { name: 'Rigel', x: 0.57, y: 0.195, r: 3.0, color: '#38E8FF' },
+  ],
+  orionEdges: [
+    [0, 2], [2, 1], [0, 3], [1, 5], [3, 4], [4, 5], [3, 6], [5, 7], [6, 7], [0, 1],
+  ],
+};
