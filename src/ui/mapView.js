@@ -1,5 +1,5 @@
 import { HQ_UPGRADES, SECTORS } from '../config/sectors.js';
-import { getHeroById } from '../config/heroes.js';
+import { getHeroById } from '../config/heroes.js?v=202707';
 import { getAssetUrl, getSprite } from '../assets/sprites.js';
 import {
   getMaxStars,
@@ -849,7 +849,7 @@ export function createClusterMapView({
 
     ctx.save();
     const labelText = unlocked ? sec.name : 'ЗАКРЫТО';
-    ctx.font = `800 ${portrait ? 15.5 : 13.5}px "JetBrains Mono", "Rubik", system-ui, sans-serif`;
+    ctx.font = `800 ${portrait ? 15.5 : 13.5}px "Rubik", system-ui, sans-serif`;
     const textW = ctx.measureText(labelText).width;
     const pillW = Math.max(portrait ? 110 : 96, textW + (portrait ? 26 : 24));
     const pillH = portrait ? 29 : 26;

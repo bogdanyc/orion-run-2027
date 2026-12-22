@@ -1,5 +1,5 @@
 import { HQ_UPGRADES, SECTORS } from '../config/sectors.js';
-import { getHeroById } from '../config/heroes.js';
+import { getHeroById } from '../config/heroes.js?v=202707';
 
 const STORAGE_KEY = 'orion_run_newyear_v1';
 

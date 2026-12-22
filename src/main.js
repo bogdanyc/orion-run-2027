@@ -1,6 +1,6 @@
 import { HQ_UPGRADES, SECTORS } from './config/sectors.js';
-import { getHeroById } from './config/heroes.js';
-import { BRIDGE_DIALOGUES } from './config/dialogues.js';
+import { getHeroById } from './config/heroes.js?v=202707';
+import { BRIDGE_DIALOGUES } from './config/dialogues.js?v=202707';
 import { sound } from './audio/sound.js';
 import {
   getSquadStats,
@@ -12,12 +12,12 @@ import {
   resetSave,
 } from './state/storage.js';
 import { RoadProjection } from './engine/projection.js';
-import { OrionGameEngine } from './engine/game.js';
-import { OrionRenderer } from './render/renderer.js';
-import { createClusterMapView } from './ui/mapView.js?v=202706';
-import { renderHeroSelectScreen } from './ui/heroSelectView.js';
-import { renderIntroDialogue, showBridgeDialogueModal } from './ui/dialogueView.js?v=202706';
-import { renderEndingCutscene } from './ui/endingView.js?v=202706';
+import { OrionGameEngine } from './engine/game.js?v=202707';
+import { OrionRenderer } from './render/renderer.js?v=202707';
+import { createClusterMapView } from './ui/mapView.js?v=202707';
+import { renderHeroSelectScreen } from './ui/heroSelectView.js?v=202707';
+import { renderIntroDialogue, showBridgeDialogueModal } from './ui/dialogueView.js?v=202707';
+import { renderEndingCutscene } from './ui/endingView.js?v=202707';
 import { getAssetUrl, preloadAllSprites } from './assets/sprites.js';
 
 preloadAllSprites();

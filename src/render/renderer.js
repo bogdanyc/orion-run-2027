@@ -93,13 +93,13 @@ export class OrionRenderer {
       renderables.push({ z: b.z, fn: () => this._drawBullet(ctx, b, nowSec) });
     }
 
-    // Active Driven 3D Red Car (Igor) or Companion Brad Pitt (Natasha)!
-    const hasCar = game.vipTimer > 0 && game.vipKind === 'car' && game.squadCount > 0;
+    // Active Driven 3D Red Car (Igor), Neon Sportbike (Vasilisa), or Companion Brad Pitt (Natasha)!
+    const hasCar = game.vipTimer > 0 && (game.vipKind === 'car' || game.vipKind === 'bike') && game.squadCount > 0;
     const hasBrad = game.vipTimer > 0 && game.vipKind === 'brad' && game.squadCount > 0;
     if (hasCar) {
       renderables.push({
         z: 2.4,
-        fn: () => this._drawActiveFerrari3D(ctx, game.playerX, 2.4, game.vipTimer, game.vipMaxTimer, nowSec),
+        fn: () => this._drawActiveFerrari3D(ctx, game.playerX, 2.4, game.vipTimer, game.vipMaxTimer, nowSec, game.vipKind),
       });
     }
     if (hasBrad) {
@@ -619,9 +619,9 @@ export class OrionRenderer {
     const accent = vip.accent || '#FDE047';
 
     ctx.save();
-    const isCar = vip.kind === 'car';
-    const maxW = isCar ? 168 : 138;
-    const drawW = Math.max(46, Math.min(maxW * u, roadW * (isCar ? 0.62 : 0.52)));
+    const isCar = vip.kind === 'car' || vip.kind === 'bike';
+    const maxW = vip.kind === 'car' ? 168 : vip.kind === 'bike' ? 132 : 138;
+    const drawW = Math.max(46, Math.min(maxW * u, roadW * (vip.kind === 'car' ? 0.62 : 0.5)));
     const pw = drawW * 1.06;
 
     // Golden/accent VIP glowing pedestal pad
@@ -673,7 +673,7 @@ export class OrionRenderer {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (s > 0.18) {
-      ctx.font = `800 ${Math.max(10, Math.round(12 * u))}px "JetBrains Mono", "Rubik", system-ui, sans-serif`;
+      ctx.font = `800 ${Math.max(10, Math.round(12 * u))}px "Rubik", system-ui, sans-serif`;
       ctx.fillStyle = accent;
       ctx.fillText(vip.name, cx, by - badgeH * 0.24);
     }
@@ -812,7 +812,8 @@ export class OrionRenderer {
     ctx.restore();
   }
 
-  _drawActiveFerrari3D(ctx, x, z, timer, maxTimer, nowSec) {
+  _drawActiveFerrari3D(ctx, x, z, timer, maxTimer, nowSec, vipKind = 'car') {
+    const isBike = vipKind === 'bike';
     const base = this.proj.project(x, z, 0);
     const s = base.scale * 1.16 * this.proj.heroBoost;
     const roadW = this.proj.roadWidthAt(z);
@@ -821,37 +822,47 @@ export class OrionRenderer {
     const cy = base.y + vib;
 
     ctx.save();
-    // Ground contact shadow + golden aura
-    const drawW = Math.min(152 * s, roadW * 0.54);
+    const fImg = getSprite(isBike ? 'vip_bike_rear' : 'ferrari_rear');
+    let drawW;
+    let drawH;
+    if (isBike) {
+      drawH = Math.min(156 * s, roadW * 0.56);
+      drawW = fImg ? drawH * (fImg.naturalWidth / fImg.naturalHeight) : drawH * 0.52;
+    } else {
+      drawW = Math.min(152 * s, roadW * 0.54);
+      drawH = fImg ? drawW * (fImg.naturalHeight / fImg.naturalWidth) : drawW * 0.72;
+    }
+
+    // Ground contact shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
     ctx.beginPath();
-    ctx.ellipse(cx, cy + 4 * s, drawW * 0.46, 16 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy + 4 * s, drawW * (isBike ? 0.42 : 0.46), (isBike ? 12 : 15) * s, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const fImg = getSprite('ferrari_rear');
-    const drawH = fImg ? drawW * (fImg.naturalHeight / fImg.naturalWidth) : drawW * 0.72;
     if (fImg) {
       ctx.drawImage(fImg, cx - drawW * 0.5, cy - drawH + 12 * s, drawW, drawH);
     }
 
-    // Twin animated turbo exhaust flames
+    // Twin animated turbo exhaust flames aligned to actual exhaust pipes
     const fl = (8 + Math.sin(nowSec * 60) * 4) * s;
-    ctx.fillStyle = '#FDE047';
-    ctx.shadowColor = '#EF4444';
+    ctx.fillStyle = isBike ? '#38E8FF' : '#FDE047';
+    ctx.shadowColor = isBike ? '#FF2EC4' : '#EF4444';
     ctx.shadowBlur = 12 * s;
+    const exSpread = isBike ? 0.24 : 0.16;
+    const exY = isBike ? cy - drawH * 0.46 + 12 * s : cy + 2 * s;
     ctx.beginPath();
-    ctx.ellipse(cx - drawW * 0.16, cy + 2 * s, 4.5 * s, fl * 0.55, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + drawW * 0.16, cy + 2 * s, 4.5 * s, fl * 0.55, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - drawW * exSpread, exY, (isBike ? 3.5 : 4.2) * s, fl * 0.55, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + drawW * exSpread, exY, (isBike ? 3.5 : 4.2) * s, fl * 0.55, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
 
     // Turbo duration bar
     const pct = Math.max(0, timer / maxTimer);
-    const bw = Math.max(72, drawW * 0.52);
+    const bw = Math.max(70, drawW * (isBike ? 0.92 : 0.52));
     const bh = Math.max(5, 5.5 * s);
     ctx.fillStyle = 'rgba(5, 2, 16, 0.85)';
     ctx.fillRect(cx - bw * 0.5, cy + 12 * s, bw, bh);
-    ctx.fillStyle = '#FDE047';
+    ctx.fillStyle = isBike ? '#FF2EC4' : '#FDE047';
     ctx.fillRect(cx - bw * 0.5, cy + 12 * s, bw * pct, bh);
     ctx.restore();
   }
@@ -1213,7 +1224,7 @@ export class OrionRenderer {
     const hasVip = game.vipTimer > 0;
     const vipEmojiMap = {
       mentor_badge: '🏅',
-      coconut: '🥥',
+      bike: '🏍',
       brad: '🎬',
       droplet: '❄️',
       snowboard: '🏂',

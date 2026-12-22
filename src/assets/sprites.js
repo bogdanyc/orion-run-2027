@@ -14,7 +14,7 @@ export const ASSET_KEYS = [
   'hero_katya_front', 'hero_katya_party', 'hero_katya_back', 'avatar_katya',
   // Per-hero VIP Road Rewards
   'vip_mentor_badge',
-  'vip_coconut',
+  'vip_bike_rear',
   'vip_brad_run',
   'boss_brad',
   'vip_droplet',

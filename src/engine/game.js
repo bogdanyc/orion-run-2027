@@ -509,7 +509,7 @@ export class OrionGameEngine {
     const levelDmgBoost = 1 + (this.weaponLevel - 1) * 0.28;
     const vipRateBoost =
       this.vipTimer > 0 &&
-      (this.vipKind === 'car' || this.vipKind === 'coconut' || this.vipKind === 'droplet' || this.vipKind === 'snowboard')
+      (this.vipKind === 'car' || this.vipKind === 'bike' || this.vipKind === 'droplet' || this.vipKind === 'snowboard')
         ? 1.25
         : 1.0;
     const toastBoost = this.toastTimer > 0 ? (this.heroMods.toastFireRateMult || 1.35) : 1.0;
@@ -521,7 +521,6 @@ export class OrionGameEngine {
     const volleys = Math.min(2, Math.floor(this.fireAccum));
     this.fireAccum -= volleys;
 
-    const isCoconut = this.vipTimer > 0 && this.vipKind === 'coconut';
     const isSnowflake = this.vipTimer > 0 && this.vipKind === 'droplet';
     const vipDmgBoost = isCoconut || isSnowflake ? 1.4 : 1.0;
     const unitDamage = w.damage * this.squadStats.damageMult * this.runDamageMult * levelDmgBoost * vipDmgBoost;
@@ -558,7 +557,7 @@ export class OrionGameEngine {
             isBeam: !isCoconut && !isSnowflake && !!w.isBeam,
             isRocket: !isCoconut && !isSnowflake && !!w.isRocket,
             isChain: !!w.isChain,
-            projectileKind: isCoconut ? 'coconut' : isSnowflake ? 'snowflake' : 'bolt',
+            projectileKind: isSnowflake ? 'snowflake' : 'bolt',
             hitIds: new Set(),
             alive: true,
           });
@@ -747,17 +746,18 @@ export class OrionGameEngine {
       return;
     }
 
-    if (this.vipKind === 'car') {
-      // Igor's Red Car: exhaust sparks + twin rapid heavy plasma cannons!
+    if (this.vipKind === 'car' || this.vipKind === 'bike') {
+      const isBike = this.vipKind === 'bike';
+      // Igor's Red Car / Vasilisa's Neon Bike: exhaust sparks + twin rapid heavy plasma cannons!
       if (Math.random() < dt * 28) {
-        this.spawnParticles(this.playerX - 0.12, -0.4, 0.06, '#F59E0B', 1, 0.35);
-        this.spawnParticles(this.playerX + 0.12, -0.4, 0.06, '#EF4444', 1, 0.35);
+        this.spawnParticles(this.playerX - (isBike ? 0.06 : 0.12), -0.4, 0.06, isBike ? '#FF2EC4' : '#F59E0B', 1, 0.35);
+        this.spawnParticles(this.playerX + (isBike ? 0.06 : 0.12), -0.4, 0.06, isBike ? '#38E8FF' : '#EF4444', 1, 0.35);
       }
       this.vipFireAccum += dt * 7.8;
       if (this.vipFireAccum >= 1) {
         this.vipFireAccum -= 1;
         const dmg = 3.6 * this.squadStats.damageMult * this.runDamageMult;
-        for (const side of [-0.14, 0.14]) {
+        for (const side of isBike ? [-0.09, 0.09] : [-0.14, 0.14]) {
           this.bullets.push({
             x: Math.max(-0.92, Math.min(0.92, this.playerX + side)),
             z: 3.4,
@@ -765,8 +765,8 @@ export class OrionGameEngine {
             vz: 195,
             damage: dmg,
             hitPower: 2.2,
-            color: '#FBBF24',
-            glow: '#EF4444',
+            color: isBike ? '#FF2EC4' : '#FBBF24',
+            glow: isBike ? '#38E8FF' : '#EF4444',
             size: 1.55,
             pierce: 2,
             aoe: 0,
@@ -846,11 +846,12 @@ export class OrionGameEngine {
       sound.playWeaponPickup();
       this.spawnText(c.x, c.z, 0.65, '🏅 НАСТАВНИК! +10 ЩИТ', '#FDE047', 1.45);
       this.showBanner('🏅 ЗНАЧОК НАСТАВНИК!', 'Щит над толпой активен', '#FDE047', 2.0);
-    } else if (this.vipKind === 'coconut') {
+    } else if (this.vipKind === 'bike') {
       this.vipTimer = this.vipMaxTimer;
-      sound.playWeaponPickup();
-      this.spawnText(c.x, c.z, 0.65, '🥥 КОКОСОВЫЙ ЗАЛП!', '#F59E0B', 1.45);
-      this.showBanner('🥥 КОКОС ПОЙМАН!', 'Стреляем мощными кокосами!', '#F59E0B', 2.0);
+      this.shield += 4;
+      sound.playFerrariRoar();
+      this.spawnText(c.x, c.z, 0.65, `🏍 БАЙК! +${bonusCpu}`, '#FF2EC4', 1.45);
+      this.showBanner('🏍 БАЙК ЗАХВАЧЕН!', 'Таран и турбо-пушки!', '#FF2EC4', 2.0);
     } else if (this.vipKind === 'brad') {
       this.vipTimer = this.vipMaxTimer;
       sound.playWeaponPickup();
@@ -1140,12 +1141,13 @@ export class OrionGameEngine {
 
       if (e.z <= 1.8 && e.z >= -1.8) {
         if (Math.abs(e.x - this.playerX) <= footW + e.radius) {
-          if (this.vipTimer > 0 && this.vipKind === 'car') {
+          if (this.vipTimer > 0 && (this.vipKind === 'car' || this.vipKind === 'bike')) {
+            const isBike = this.vipKind === 'bike';
             e.hp = 0;
             this._killEnemy(e);
             this.addShake(3.2);
-            this.spawnParticles(e.x, 1.0, 0.25, '#FBBF24', 10, 1.2);
-            this.spawnText(e.x, 1.2, 0.5, '🏎 ТАРАН!', '#FBBF24', 1.05);
+            this.spawnParticles(e.x, 1.0, 0.25, isBike ? '#FF2EC4' : '#FBBF24', 10, 1.2);
+            this.spawnText(e.x, 1.2, 0.5, isBike ? '🏍 ТАРАН!' : '🏎 ТАРАН!', isBike ? '#FF2EC4' : '#FBBF24', 1.05);
           } else if (this.vipTimer > 0 && (this.vipKind === 'mentor_badge' || this.vipKind === 'shield')) {
             e.hp = 0;
             this._killEnemy(e);
@@ -1449,7 +1451,7 @@ export class OrionGameEngine {
       if (bm.z <= 1.6 && bm.z >= -1.6) {
         if (Math.abs(bm.x - this.playerX) <= footW + bm.radius) {
           bm.hp = 0;
-          if (this.vipTimer > 0 && (this.vipKind === 'car' || this.vipKind === 'mentor_badge' || this.vipKind === 'shield')) {
+          if (this.vipTimer > 0 && (this.vipKind === 'car' || this.vipKind === 'bike' || this.vipKind === 'mentor_badge' || this.vipKind === 'shield')) {
             this.spawnShockwave(bm.x, 1.0, '#FDE047', 0.55);
             this.spawnText(bm.x, 1.2, 0.55, this.vipKind === 'mentor_badge' ? '🏅 НАСТАВНИК!' : '🛡️ ЩИТ!', '#FDE047', 1.15);
           } else {

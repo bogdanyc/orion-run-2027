@@ -1,4 +1,4 @@
-import { HEROES, getHeroById } from '../config/heroes.js';
+import { HEROES, getHeroById } from '../config/heroes.js?v=202707';
 import { getAssetUrl } from '../assets/sprites.js';
 
 function renderStatBar(label, value, color) {
