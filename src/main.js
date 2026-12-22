@@ -14,10 +14,10 @@ import {
 import { RoadProjection } from './engine/projection.js';
 import { OrionGameEngine } from './engine/game.js';
 import { OrionRenderer } from './render/renderer.js';
-import { createClusterMapView } from './ui/mapView.js';
+import { createClusterMapView } from './ui/mapView.js?v=202705';
 import { renderHeroSelectScreen } from './ui/heroSelectView.js';
-import { renderIntroDialogue, showBridgeDialogueModal } from './ui/dialogueView.js';
-import { renderEndingCutscene } from './ui/endingView.js';
+import { renderIntroDialogue, showBridgeDialogueModal } from './ui/dialogueView.js?v=202705';
+import { renderEndingCutscene } from './ui/endingView.js?v=202705';
 import { getAssetUrl, preloadAllSprites } from './assets/sprites.js';
 
 preloadAllSprites();
