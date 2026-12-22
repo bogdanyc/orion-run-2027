@@ -22,17 +22,17 @@ const LAND_POS = {
   s7: { x: 978, y: 355, rx: 88, ry: 44 },
 };
 
-// Winding serpentine 7-stage vertical path (Mobile Portrait 9:16: fills phone screen generously!)
+// Winding serpentine 7-stage vertical path (Mobile Portrait 9:16: generous spacing so labels never overlap hero!)
 const PORT_W = 420;
 const PORT_H = 770;
 const PORT_POS = {
-  s1: { x: 118, y: 662, rx: 86, ry: 40 },
-  s2: { x: 304, y: 568, rx: 86, ry: 40 },
-  s3: { x: 114, y: 474, rx: 86, ry: 40 },
-  s4: { x: 308, y: 380, rx: 86, ry: 40 },
-  s5: { x: 114, y: 286, rx: 86, ry: 40 },
-  s6: { x: 304, y: 192, rx: 88, ry: 41 },
-  s7: { x: 210, y: 98, rx: 98, ry: 46 },
+  s1: { x: 118, y: 676, rx: 84, ry: 39 },
+  s2: { x: 306, y: 576, rx: 84, ry: 39 },
+  s3: { x: 114, y: 470, rx: 84, ry: 39 },
+  s4: { x: 308, y: 376, rx: 84, ry: 39 },
+  s5: { x: 114, y: 278, rx: 84, ry: 39 },
+  s6: { x: 310, y: 192, rx: 85, ry: 40 },
+  s7: { x: 194, y: 88, rx: 95, ry: 44 },
 };
 
 // Strict sequential trail — must cross EVERY bridge & beat EVERY boss to reach ChatGPT!
@@ -559,7 +559,12 @@ export function createClusterMapView({
       ctx.globalAlpha = 1;
     }
 
-    // 5. Real 3D Hero Sprite physically walking along the curved winding bridges!
+    // 5. Clean crisp island names & stars (drawn BEFORE hero so upper "ЗАКРЫТО" badges never cover hero's head!)
+    for (const sec of sortedSectors) {
+      drawIslandLabel(sec, posMap[sec.id]);
+    }
+
+    // 6. Real 3D Hero Sprite physically walking along the curved winding bridges!
     const pa = posMap[heroMapState.fromId] || posMap.s1;
     const pb = posMap[heroMapState.toId] || posMap.s1;
     let hx = pa.x;
@@ -581,12 +586,7 @@ export function createClusterMapView({
         hy = pa.y + (pb.y - pa.y) * heroMapState.legT;
       }
     }
-    drawMapHero3D(hx, hy - 12, walking, heroMapState.facing, getHeroById(save.heroId), nowSec);
-
-    // 6. Clean crisp island names & stars
-    for (const sec of sortedSectors) {
-      drawIslandLabel(sec, posMap[sec.id]);
-    }
+    drawMapHero3D(hx, hy - 10, walking, heroMapState.facing, getHeroById(save.heroId), nowSec);
 
     ctx.restore();
   }
@@ -819,7 +819,7 @@ export function createClusterMapView({
 
     const heroImg = getSprite(hero.frontSprite) || getSprite('hero_dima_front');
     if (heroImg) {
-      const drawH = portrait ? 124 : 98;
+      const drawH = portrait ? 104 : 98;
       const drawW = drawH * (heroImg.naturalWidth / heroImg.naturalHeight);
       ctx.translate(0, 6 - bounce - hopY);
       ctx.rotate(tilt);
@@ -835,14 +835,14 @@ export function createClusterMapView({
     const unlocked = isSectorUnlocked(save, sec);
     const starsCount = save.cleared[sec.id] || 0;
     const isSelected = sec.id === save.selectedSector;
-    const ly = p.y + p.ry + (portrait ? 38 : 44);
+    const ly = p.y + p.ry + (portrait ? 24 : 40);
 
     ctx.save();
     const labelText = unlocked ? sec.name : 'ЗАКРЫТО';
-    ctx.font = `800 ${portrait ? 16.5 : 13.5}px "JetBrains Mono", "Rubik", system-ui, sans-serif`;
+    ctx.font = `800 ${portrait ? 15.5 : 13.5}px "JetBrains Mono", "Rubik", system-ui, sans-serif`;
     const textW = ctx.measureText(labelText).width;
-    const pillW = Math.max(portrait ? 116 : 96, textW + (portrait ? 28 : 24));
-    const pillH = portrait ? 32 : 26;
+    const pillW = Math.max(portrait ? 110 : 96, textW + (portrait ? 26 : 24));
+    const pillH = portrait ? 29 : 26;
 
     ctx.fillStyle = isSelected ? 'rgba(20, 8, 46, 0.96)' : 'rgba(7, 3, 18, 0.9)';
     ctx.strokeStyle = isSelected ? '#FF2EC4' : 'rgba(226, 214, 255, 0.28)';

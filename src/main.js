@@ -63,6 +63,8 @@ function showIntroScreen() {
 }
 
 function showHeroSelectScreen() {
+  const prevShell = appRoot.querySelector('.roster-shell');
+  const prevScrollTop = prevShell ? prevShell.scrollTop : 0;
   cleanupViews();
   currentScreen = 'heroes';
 
@@ -96,6 +98,11 @@ function showHeroSelectScreen() {
       showHeroSelectScreen();
     },
   });
+
+  if (prevScrollTop > 0) {
+    const nextShell = appRoot.querySelector('.roster-shell');
+    if (nextShell) nextShell.scrollTop = prevScrollTop;
+  }
 }
 
 function showEndingScreen(lastResult = null) {
