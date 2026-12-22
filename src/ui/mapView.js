@@ -801,11 +801,11 @@ export function createClusterMapView({
     const hopY = Math.sin(heroMapState.hop * Math.PI) * 16;
     const tilt = walking ? stride * 0.075 : 0;
 
-    // 3D perspective hero scale: tall and prominent in foreground (s1 = 315), smoothly scaling toward horizon (s7 = 185) so top platforms never clip!
+    // 3D perspective hero scale: prominent in foreground (s1 = 268), smoothly scaling toward horizon (s7 = 158) so top platforms never clip!
     const depthT = portrait
       ? Math.max(0, Math.min(1, (y - 96) / (678 - 96)))
       : Math.max(0, Math.min(1, (y - 186) / (405 - 186)));
-    const drawH = portrait ? (185 + depthT * 130) : (185 + depthT * 75);
+    const drawH = portrait ? (158 + depthT * 110) : (157 + depthT * 64);
     const shadRx = Math.min(50, drawH * 0.165);
     const shadRy = Math.min(18, drawH * 0.06);
     const ringRx = Math.min(56, drawH * 0.185);
