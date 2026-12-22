@@ -17,7 +17,7 @@ const TEAM_STAGE_SLOTS = [
   { id: 'dima', x: 84, bottom: 1, z: 5, leader: true, row: 'leader' },
 ];
 
-export function renderIntroDialogue({ container, onComplete }) {
+export function renderIntroDialogue({ container, save, onComplete, onToggleMute }) {
   let stepIdx = 0;
   let charIdx = 0;
   let typingTimer = null;
@@ -25,6 +25,7 @@ export function renderIntroDialogue({ container, onComplete }) {
 
   const hallUrl = getAssetUrl('bg_newyear_hall');
   const firstHero = getHeroById(INTRO_DIALOGUE[0].speaker);
+  const isMuted = Boolean(save && save.muted);
 
   container.innerHTML = `
     <div class="ny-scene-shell" style="background-image: url('${hallUrl}');">
@@ -36,6 +37,7 @@ export function renderIntroDialogue({ container, onComplete }) {
           <span class="y2k-star">🎄</span>
           <span class="brand-name">${INTRO_SCENE.badge}</span>
         </div>
+        <button class="tactile-icon-btn ny-sound-btn" id="intro-mute" title="Музыка и звук">${isMuted ? '🔇' : '🔊'}</button>
       </header>
 
       <div class="ny-hall-stage intro-hall-stage" id="ny-hall-stage">
@@ -76,8 +78,20 @@ export function renderIntroDialogue({ container, onComplete }) {
   const stepEl = container.querySelector('#vn-step');
   const textEl = container.querySelector('#vn-text');
   const nextBtn = container.querySelector('#vn-next');
+  const muteBtn = container.querySelector('#intro-mute');
   const vnBox = container.querySelector('#vn-box');
   const actorEls = container.querySelectorAll('.ny-actor');
+
+  // Start soft festive synthwave ambient music (and unlock automatically on first touch/click on mobile!)
+  sound.startSceneMusic('cozy');
+  function unlockAudioOnce() {
+    sound.init();
+    if (!sound.muted && !sound.bgmActive) {
+      sound.startSceneMusic(stepIdx >= 1 ? (stepIdx === INTRO_DIALOGUE.length - 1 ? 'celebration' : 'heroic') : 'cozy');
+    }
+  }
+  window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+  window.addEventListener('keydown', unlockAudioOnce, { passive: true });
 
   // Festive gentle glowing snowfall / holiday sparkles
   const canvas = container.querySelector('#intro-snow');
@@ -123,6 +137,9 @@ export function renderIntroDialogue({ container, onComplete }) {
     clearInterval(typingTimer);
     if (snowRaf !== null) cancelAnimationFrame(snowRaf);
     window.removeEventListener('resize', resizeSnow);
+    window.removeEventListener('pointerdown', unlockAudioOnce);
+    window.removeEventListener('keydown', unlockAudioOnce);
+    sound.stopSceneMusic();
   }
 
   function showLine(idx) {
@@ -131,6 +148,16 @@ export function renderIntroDialogue({ container, onComplete }) {
     charIdx = 0;
     const item = INTRO_DIALOGUE[stepIdx];
     const hero = getHeroById(item.speaker);
+
+    // Subtle dynamic music shift matching story beats!
+    if (stepIdx === 1) {
+      sound.playStoryTwist();
+      sound.setSceneMusicMood('heroic');
+    } else if (stepIdx === INTRO_DIALOGUE.length - 1) {
+      sound.setSceneMusicMood('celebration');
+    } else if (stepIdx === 0) {
+      sound.setSceneMusicMood('cozy');
+    }
 
     portraitEl.src = getAssetUrl(hero.avatarSprite);
     portraitEl.alt = hero.name;
@@ -157,13 +184,16 @@ export function renderIntroDialogue({ container, onComplete }) {
         typingTimer = null;
       } else {
         textEl.textContent = item.text.slice(0, charIdx);
+        if (charIdx % 6 === 0) {
+          sound.playVoiceBlip(hero.id);
+        }
       }
     }, 20);
   }
 
   function advance() {
     sound.init();
-    sound.playUiClick();
+    sound.playDialogueAdvance();
     const item = INTRO_DIALOGUE[stepIdx];
     if (typingTimer) {
       clearInterval(typingTimer);
@@ -177,6 +207,18 @@ export function renderIntroDialogue({ container, onComplete }) {
       cleanup();
       onComplete();
     }
+  }
+
+  if (muteBtn) {
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sound.init();
+      const nextMuted = onToggleMute ? onToggleMute() : !sound.muted;
+      muteBtn.textContent = nextMuted ? '🔇' : '🔊';
+      if (!nextMuted && !sound.bgmActive) {
+        sound.startSceneMusic(stepIdx >= 1 ? (stepIdx === INTRO_DIALOGUE.length - 1 ? 'celebration' : 'heroic') : 'cozy');
+      }
+    });
   }
 
   nextBtn.addEventListener('click', (e) => {

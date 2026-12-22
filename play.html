@@ -3557,13 +3557,23 @@ class SoundEngine {
     this.lastShotAt = 0;
     this.lastTickAt = 0;
     this.lastEnemyHitAt = 0;
+    this.lastVoiceAt = 0;
     this.masterGain = null;
+    this.bgmGain = null;
+    this.bgmFilter = null;
+    this.bgmTimer = null;
+    this.bgmStep = 0;
+    this.bgmMode = null;
+    this.bgmActive = false;
+    this._pendingMusicMode = null;
   }
 
   init() {
     if (this.ctx) {
       if (this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
+        this.ctx.resume().then(() => this._flushPendingMusic()).catch(() => {});
+      } else {
+        this._flushPendingMusic();
       }
       return;
     }
@@ -3573,6 +3583,19 @@ class SoundEngine {
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.value = this.muted ? 0 : 0.28;
     this.masterGain.connect(this.ctx.destination);
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().then(() => this._flushPendingMusic()).catch(() => {});
+    } else {
+      this._flushPendingMusic();
+    }
+  }
+
+  _flushPendingMusic() {
+    if (this._pendingMusicMode && !this.bgmActive && this.ctx && this.ctx.state === 'running') {
+      const m = this._pendingMusicMode;
+      this._pendingMusicMode = null;
+      this._startMusicLoop(m);
+    }
   }
 
   setMuted(muted) {
@@ -3990,6 +4013,289 @@ class SoundEngine {
     g.connect(this.masterGain);
     osc.start(now);
     osc.stop(now + 0.18);
+  }
+
+  // ==================== CINEMATIC WINTER SYNTHWAVE INTRO & ENDING AUDIO ====================
+
+  // Soft character-pitched wooden/marimba dialogue blip (Celeste / Hades / VN style)
+  playVoiceBlip(speakerId = 'dima') {
+    if (!this._ready()) return;
+    const now = this.ctx.currentTime;
+    if (now - this.lastVoiceAt < 0.072) return;
+    this.lastVoiceAt = now;
+
+    const pitchMap = {
+      dima: 248,
+      igor: 286,
+      valeria: 382,
+      katya: 408,
+      alena: 432,
+      natasha: 468,
+      katyaz: 494,
+      vasilisa: 520,
+    };
+    const base = pitchMap[speakerId] || 340;
+    const freq = base * (0.96 + Math.random() * 0.08);
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.04, now + 0.036);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.048, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.044);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.048);
+  }
+
+  // Soft glassy two-note chime when advancing story dialogue
+  playDialogueAdvance() {
+    if (!this._ready()) return;
+    const now = this.ctx.currentTime;
+    [523.25, 659.25].forEach((f, idx) => {
+      const t = now + idx * 0.035;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.065, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.14);
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.15);
+    });
+  }
+
+  // Understated cinematic sub-swell + soft cyber shimmer when Dima reveals the rogue AI
+  playStoryTwist() {
+    if (!this._ready()) return;
+    const now = this.ctx.currentTime;
+
+    // Warm cinematic sub drop (gentle, never harsh)
+    const sub = this.ctx.createOscillator();
+    const subG = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(118, now);
+    sub.frequency.exponentialRampToValueAtTime(46, now + 0.72);
+    subG.gain.setValueAtTime(0.001, now);
+    subG.gain.linearRampToValueAtTime(0.24, now + 0.06);
+    subG.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+    sub.connect(subG);
+    subG.connect(this.masterGain);
+    sub.start(now);
+    sub.stop(now + 0.84);
+
+    // Subtle descending digital frost shimmer
+    [880, 659.25, 587.33, 440].forEach((f, i) => {
+      const t = now + 0.04 + i * 0.065;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.055, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.34);
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+  }
+
+  // Start gentle ambient holiday-synthwave background music (auto-unlocks cleanly on first tap on iOS/Chrome)
+  startSceneMusic(mode = 'cozy') {
+    this.bgmMode = mode;
+    this._pendingMusicMode = mode;
+    this.init();
+    if (this.ctx && this.ctx.state === 'running') {
+      this._pendingMusicMode = null;
+      if (!this.bgmActive) {
+        this._startMusicLoop(mode);
+      } else {
+        this.setSceneMusicMood(mode);
+      }
+    }
+  }
+
+  setSceneMusicMood(mode) {
+    this.bgmMode = mode;
+    if (this._pendingMusicMode) {
+      this._pendingMusicMode = mode;
+    }
+    if (this.bgmFilter && this.ctx) {
+      const cutoff = mode === 'heroic' ? 1280 : mode === 'celebration' ? 1520 : 960;
+      this.bgmFilter.frequency.setTargetAtTime(cutoff, this.ctx.currentTime, 0.35);
+    }
+  }
+
+  _startMusicLoop(mode) {
+    if (!this.ctx || !this.masterGain) return;
+    this.stopSceneMusic(true);
+
+    this.bgmMode = mode;
+    this.bgmActive = true;
+    this.bgmStep = 0;
+
+    this.bgmFilter = this.ctx.createBiquadFilter();
+    this.bgmFilter.type = 'lowpass';
+    this.bgmFilter.frequency.value = mode === 'heroic' ? 1280 : mode === 'celebration' ? 1520 : 960;
+    this.bgmFilter.Q.value = 0.65;
+
+    this.bgmGain = this.ctx.createGain();
+    const now = this.ctx.currentTime;
+    this.bgmGain.gain.setValueAtTime(0.0008, now);
+    this.bgmGain.gain.linearRampToValueAtTime(0.46, now + 1.1);
+
+    this.bgmFilter.connect(this.bgmGain);
+    this.bgmGain.connect(this.masterGain);
+
+    // Warm cinematic progressions:
+    // cozy/heroic: Am9 -> Fmaj7 -> Cmaj7 -> Em7 (atmospheric, lightly epic, winter night vibe)
+    // celebration: Cmaj7 -> G6 -> Am9 -> Fmaj7 (bright festive holiday glow)
+    const PROG_INTRO = [
+      { bass: 110.0, pad: [220.0, 261.63, 329.63, 493.88], bells: [659.25, 880.0, 987.77, 1318.51] }, // Am9
+      { bass: 87.31, pad: [174.61, 220.0, 261.63, 329.63], bells: [523.25, 659.25, 880.0, 1046.5] },  // Fmaj7
+      { bass: 130.81, pad: [196.0, 261.63, 329.63, 493.88], bells: [659.25, 783.99, 987.77, 1046.5] }, // Cmaj7
+      { bass: 98.0, pad: [196.0, 246.94, 293.66, 392.0], bells: [587.33, 783.99, 987.77, 1174.66] },   // G6/Em
+    ];
+    const PROG_CELEBRATE = [
+      { bass: 130.81, pad: [261.63, 329.63, 392.0, 493.88], bells: [783.99, 1046.5, 1318.51, 1567.98] }, // Cmaj7
+      { bass: 98.0, pad: [196.0, 246.94, 329.63, 392.0], bells: [783.99, 987.77, 1174.66, 1479.98] },    // G6
+      { bass: 110.0, pad: [220.0, 261.63, 329.63, 493.88], bells: [659.25, 880.0, 1046.5, 1318.51] },    // Am9
+      { bass: 87.31, pad: [174.61, 220.0, 261.63, 329.63], bells: [659.25, 880.0, 1046.5, 1318.51] },    // Fmaj7
+    ];
+
+    const stepMs = 420; // ~71 BPM relaxed half-bar / ~142 BPM eighth sparkle
+    const tick = () => {
+      if (!this.bgmActive || !this.ctx || !this.bgmFilter) return;
+      if (this.ctx.state !== 'running') return;
+
+      const t = this.ctx.currentTime + 0.02;
+      const prog = this.bgmMode === 'celebration' ? PROG_CELEBRATE : PROG_INTRO;
+      const bar = Math.floor(this.bgmStep / 8) % prog.length;
+      const beatInBar = this.bgmStep % 8;
+      const chord = prog[bar];
+
+      // 1. Lush warm synth pad swells smoothly at the start of every 8-step bar (~3.36s)
+      if (beatInBar === 0) {
+        chord.pad.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          osc.detune.setValueAtTime((idx - 1.5) * 4.5, t);
+          const dur = (stepMs * 8.4) / 1000;
+          g.gain.setValueAtTime(0.0005, t);
+          g.gain.linearRampToValueAtTime(0.058, t + 0.75);
+          g.gain.linearRampToValueAtTime(0.044, t + dur - 0.75);
+          g.gain.exponentialRampToValueAtTime(0.0006, t + dur);
+          osc.connect(g);
+          g.connect(this.bgmFilter);
+          osc.start(t);
+          osc.stop(t + dur + 0.05);
+        });
+      }
+
+      // 2. Subtle deep cinematic pulse bass (soft heartbeat every 2 steps in heroic/celebration, gentle every 4 in cozy)
+      const playBass =
+        this.bgmMode === 'heroic'
+          ? beatInBar % 2 === 0
+          : this.bgmMode === 'celebration'
+          ? beatInBar === 0 || beatInBar === 4 || beatInBar === 6
+          : beatInBar === 0 || beatInBar === 4;
+      if (playBass) {
+        const sub = this.ctx.createOscillator();
+        const sg = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(chord.bass, t);
+        const accent = beatInBar === 0 ? 1.15 : 0.72;
+        const amp = (this.bgmMode === 'heroic' ? 0.14 : 0.095) * accent;
+        const dur = this.bgmMode === 'heroic' ? 0.42 : 0.75;
+        sg.gain.setValueAtTime(0.0008, t);
+        sg.gain.linearRampToValueAtTime(amp, t + 0.035);
+        sg.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+        sub.connect(sg);
+        sg.connect(this.bgmFilter);
+        sub.start(t);
+        sub.stop(t + dur + 0.04);
+      }
+
+      // 3. Delicate winter celesta / holiday music-box sparkle notes
+      const bellPattern =
+        this.bgmMode === 'celebration'
+          ? [0, 2, 1, 3, 2, 0, 3, 1]
+          : [0, -1, 1, -1, 2, 3, -1, 1];
+      const bellIdx = bellPattern[beatInBar];
+      if (bellIdx >= 0) {
+        const bf = chord.bells[bellIdx % chord.bells.length];
+        const bell = this.ctx.createOscillator();
+        const over = this.ctx.createOscillator();
+        const bg = this.ctx.createGain();
+        const og = this.ctx.createGain();
+        bell.type = 'sine';
+        over.type = 'sine';
+        bell.frequency.setValueAtTime(bf, t);
+        over.frequency.setValueAtTime(bf * 2, t);
+        const bellAmp = this.bgmMode === 'celebration' ? 0.052 : 0.04;
+        bg.gain.setValueAtTime(0.0005, t);
+        bg.gain.linearRampToValueAtTime(bellAmp, t + 0.012);
+        bg.gain.exponentialRampToValueAtTime(0.0006, t + 0.92);
+        og.gain.setValueAtTime(0.0003, t);
+        og.gain.linearRampToValueAtTime(bellAmp * 0.2, t + 0.01);
+        og.gain.exponentialRampToValueAtTime(0.0005, t + 0.32);
+
+        bell.connect(bg);
+        over.connect(og);
+        bg.connect(this.bgmGain); // bypass lowpass slightly so winter bells stay airy & crystalline
+        og.connect(this.bgmGain);
+        bell.start(t);
+        over.start(t);
+        bell.stop(t + 0.96);
+        over.stop(t + 0.36);
+      }
+
+      this.bgmStep += 1;
+    };
+
+    tick();
+    this.bgmTimer = setInterval(tick, stepMs);
+  }
+
+  stopSceneMusic(immediate = false) {
+    this._pendingMusicMode = null;
+    this.bgmActive = false;
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+    const g = this.bgmGain;
+    const f = this.bgmFilter;
+    this.bgmGain = null;
+    this.bgmFilter = null;
+    if (g && this.ctx) {
+      const now = this.ctx.currentTime;
+      if (immediate) {
+        try { g.disconnect(); } catch {}
+        try { if (f) f.disconnect(); } catch {}
+      } else {
+        try {
+          g.gain.cancelScheduledValues(now);
+          g.gain.setValueAtTime(Math.max(0.001, g.gain.value), now);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + 0.45);
+          setTimeout(() => {
+            try { g.disconnect(); } catch {}
+            try { if (f) f.disconnect(); } catch {}
+          }, 520);
+        } catch {}
+      }
+    }
   }
 }
 const sound = new SoundEngine();
@@ -7243,7 +7549,7 @@ const TEAM_STAGE_SLOTS = [
   // Dima stands clearly separated on the right foreground addressing everyone
   { id: 'dima', x: 84, bottom: 1, z: 5, leader: true, row: 'leader' },
 ];
-function renderIntroDialogue({ container, onComplete }) {
+function renderIntroDialogue({ container, save, onComplete, onToggleMute }) {
   let stepIdx = 0;
   let charIdx = 0;
   let typingTimer = null;
@@ -7251,6 +7557,7 @@ function renderIntroDialogue({ container, onComplete }) {
 
   const hallUrl = getAssetUrl('bg_newyear_hall');
   const firstHero = getHeroById(INTRO_DIALOGUE[0].speaker);
+  const isMuted = Boolean(save && save.muted);
 
   container.innerHTML = `
     <div class="ny-scene-shell" style="background-image: url('${hallUrl}');">
@@ -7262,6 +7569,7 @@ function renderIntroDialogue({ container, onComplete }) {
           <span class="y2k-star">🎄</span>
           <span class="brand-name">${INTRO_SCENE.badge}</span>
         </div>
+        <button class="tactile-icon-btn ny-sound-btn" id="intro-mute" title="Музыка и звук">${isMuted ? '🔇' : '🔊'}</button>
       </header>
 
       <div class="ny-hall-stage intro-hall-stage" id="ny-hall-stage">
@@ -7302,8 +7610,20 @@ function renderIntroDialogue({ container, onComplete }) {
   const stepEl = container.querySelector('#vn-step');
   const textEl = container.querySelector('#vn-text');
   const nextBtn = container.querySelector('#vn-next');
+  const muteBtn = container.querySelector('#intro-mute');
   const vnBox = container.querySelector('#vn-box');
   const actorEls = container.querySelectorAll('.ny-actor');
+
+  // Start soft festive synthwave ambient music (and unlock automatically on first touch/click on mobile!)
+  sound.startSceneMusic('cozy');
+  function unlockAudioOnce() {
+    sound.init();
+    if (!sound.muted && !sound.bgmActive) {
+      sound.startSceneMusic(stepIdx >= 1 ? (stepIdx === INTRO_DIALOGUE.length - 1 ? 'celebration' : 'heroic') : 'cozy');
+    }
+  }
+  window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+  window.addEventListener('keydown', unlockAudioOnce, { passive: true });
 
   // Festive gentle glowing snowfall / holiday sparkles
   const canvas = container.querySelector('#intro-snow');
@@ -7349,6 +7669,9 @@ function renderIntroDialogue({ container, onComplete }) {
     clearInterval(typingTimer);
     if (snowRaf !== null) cancelAnimationFrame(snowRaf);
     window.removeEventListener('resize', resizeSnow);
+    window.removeEventListener('pointerdown', unlockAudioOnce);
+    window.removeEventListener('keydown', unlockAudioOnce);
+    sound.stopSceneMusic();
   }
 
   function showLine(idx) {
@@ -7357,6 +7680,16 @@ function renderIntroDialogue({ container, onComplete }) {
     charIdx = 0;
     const item = INTRO_DIALOGUE[stepIdx];
     const hero = getHeroById(item.speaker);
+
+    // Subtle dynamic music shift matching story beats!
+    if (stepIdx === 1) {
+      sound.playStoryTwist();
+      sound.setSceneMusicMood('heroic');
+    } else if (stepIdx === INTRO_DIALOGUE.length - 1) {
+      sound.setSceneMusicMood('celebration');
+    } else if (stepIdx === 0) {
+      sound.setSceneMusicMood('cozy');
+    }
 
     portraitEl.src = getAssetUrl(hero.avatarSprite);
     portraitEl.alt = hero.name;
@@ -7383,13 +7716,16 @@ function renderIntroDialogue({ container, onComplete }) {
         typingTimer = null;
       } else {
         textEl.textContent = item.text.slice(0, charIdx);
+        if (charIdx % 6 === 0) {
+          sound.playVoiceBlip(hero.id);
+        }
       }
     }, 20);
   }
 
   function advance() {
     sound.init();
-    sound.playUiClick();
+    sound.playDialogueAdvance();
     const item = INTRO_DIALOGUE[stepIdx];
     if (typingTimer) {
       clearInterval(typingTimer);
@@ -7403,6 +7739,18 @@ function renderIntroDialogue({ container, onComplete }) {
       cleanup();
       onComplete();
     }
+  }
+
+  if (muteBtn) {
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sound.init();
+      const nextMuted = onToggleMute ? onToggleMute() : !sound.muted;
+      muteBtn.textContent = nextMuted ? '🔇' : '🔊';
+      if (!nextMuted && !sound.bgmActive) {
+        sound.startSceneMusic(stepIdx >= 1 ? (stepIdx === INTRO_DIALOGUE.length - 1 ? 'celebration' : 'heroic') : 'cozy');
+      }
+    });
   }
 
   nextBtn.addEventListener('click', (e) => {
@@ -7730,6 +8078,7 @@ function renderEndingCutscene({ container, save, lastResult, onFinish }) {
     clearInterval(typingTimer);
     if (confettiRaf !== null) cancelAnimationFrame(confettiRaf);
     window.removeEventListener('resize', resizeConfetti);
+    sound.stopSceneMusic();
   }
 
   function showLine(idx) {
@@ -7763,6 +8112,9 @@ function renderEndingCutscene({ container, save, lastResult, onFinish }) {
         typingTimer = null;
       } else {
         textEl.textContent = item.text.slice(0, charIdx);
+        if (charIdx % 6 === 0) {
+          sound.playVoiceBlip(h.id);
+        }
       }
     }, 22);
   }
@@ -7799,6 +8151,7 @@ function renderEndingCutscene({ container, save, lastResult, onFinish }) {
   window.addEventListener('resize', resizeConfetti);
 
   sound.playVictory();
+  sound.startSceneMusic('celebration');
   showLine(0);
 
   return { destroy: cleanup };
@@ -8752,10 +9105,17 @@ function showIntroScreen() {
   currentScreen = 'intro';
   activeCutscene = renderIntroDialogue({
     container: appRoot,
+    save,
     onComplete() {
       save.introSeen = true;
       persistSave(save);
       showHeroSelectScreen();
+    },
+    onToggleMute() {
+      save.muted = !save.muted;
+      sound.setMuted(save.muted);
+      persistSave(save);
+      return save.muted;
     },
   });
 }

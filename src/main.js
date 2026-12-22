@@ -54,10 +54,17 @@ function showIntroScreen() {
   currentScreen = 'intro';
   activeCutscene = renderIntroDialogue({
     container: appRoot,
+    save,
     onComplete() {
       save.introSeen = true;
       persistSave(save);
       showHeroSelectScreen();
+    },
+    onToggleMute() {
+      save.muted = !save.muted;
+      sound.setMuted(save.muted);
+      persistSave(save);
+      return save.muted;
     },
   });
 }

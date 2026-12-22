@@ -159,6 +159,7 @@ export function renderEndingCutscene({ container, save, lastResult, onFinish }) 
     clearInterval(typingTimer);
     if (confettiRaf !== null) cancelAnimationFrame(confettiRaf);
     window.removeEventListener('resize', resizeConfetti);
+    sound.stopSceneMusic();
   }
 
   function showLine(idx) {
@@ -192,6 +193,9 @@ export function renderEndingCutscene({ container, save, lastResult, onFinish }) 
         typingTimer = null;
       } else {
         textEl.textContent = item.text.slice(0, charIdx);
+        if (charIdx % 6 === 0) {
+          sound.playVoiceBlip(h.id);
+        }
       }
     }, 22);
   }
@@ -228,6 +232,7 @@ export function renderEndingCutscene({ container, save, lastResult, onFinish }) 
   window.addEventListener('resize', resizeConfetti);
 
   sound.playVictory();
+  sound.startSceneMusic('celebration');
   showLine(0);
 
   return { destroy: cleanup };
