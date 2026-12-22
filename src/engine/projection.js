@@ -48,10 +48,16 @@ export class RoadProjection {
     const maxRoadHalf = this.isPortrait ? width * 0.485 : Math.min(width * 0.44, height * 0.37);
     this.nearHalfWidth = Math.max(135, maxRoadHalf);
 
-    // Viewport-derived scaling factors so sprites keep consistent screen-height proportion on mobile & desktop
+    // Viewport-derived scaling factors so runners, enemies & crates stay consistently large (~16-18% screen height)
+    // across every screen from 9:16 phones to 1080p/1440p desktop monitors.
     const aspect = height / Math.max(1, width);
-    this.entityBoost = this.isPortrait ? Math.max(1.2, Math.min(1.38, aspect * 0.62)) : 1.06;
-    this.heroBoost = this.isPortrait ? Math.max(1.12, Math.min(1.24, aspect * 0.56)) : 1.04;
+    const hScale = Math.max(1.0, Math.min(1.62, height / 620));
+    this.entityBoost = this.isPortrait
+      ? Math.max(1.26, Math.min(1.48, aspect * 0.68)) * Math.min(1.24, hScale * 0.94)
+      : 1.14 * Math.min(1.45, hScale);
+    this.heroBoost = this.isPortrait
+      ? Math.max(1.32, Math.min(1.52, aspect * 0.68)) * Math.min(1.24, hScale * 0.96)
+      : 1.24 * hScale;
   }
 
   setCameraX(playerX) {

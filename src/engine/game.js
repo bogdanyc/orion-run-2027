@@ -489,10 +489,10 @@ export class OrionGameEngine {
         continue;
       }
       // Golden-angle compact organic pack centered on playerX
-      const ring = Math.sqrt(i) * 0.088;
+      const ring = Math.sqrt(i) * 0.102;
       const angle = i * 2.3999632;
-      const dx = Math.cos(angle) * ring * 1.15;
-      const dz = Math.sin(angle) * ring * 2.4;
+      const dx = Math.cos(angle) * ring * 1.18;
+      const dz = Math.sin(angle) * ring * 2.55;
       offsets.push({ dx, dz });
     }
     return offsets;

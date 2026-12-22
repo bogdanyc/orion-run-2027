@@ -1202,8 +1202,9 @@ export class OrionRenderer {
     const p = this.proj.project(game.playerX, -1.6, 0);
     const pulse = 1 + Math.sin(nowSec * 6) * 0.03;
     const bx = p.x;
-    const by = Math.min(this.proj.height - 28, p.y + 20);
     const isP = this.proj.isPortrait;
+    const bs = Math.max(1.0, Math.min(1.38, this.proj.height / 660));
+    const by = Math.min(this.proj.height - Math.round(28 * bs), p.y + Math.round(22 * bs));
 
     ctx.save();
     ctx.translate(bx, by);
@@ -1220,8 +1221,9 @@ export class OrionRenderer {
       shield: '🛡️',
     };
     const vipIcon = hasVip ? (vipEmojiMap[game.vipKind] || '⭐') : '';
-    const pillW = hasVip ? (isP ? 142 : 132) : game.shield > 0 ? (isP ? 124 : 114) : (isP ? 90 : 80);
-    const pillH = isP ? 30 : 26;
+    const baseW = hasVip ? (isP ? 142 : 132) : game.shield > 0 ? (isP ? 124 : 114) : (isP ? 90 : 80);
+    const pillW = Math.round(baseW * bs);
+    const pillH = Math.round((isP ? 30 : 27) * bs);
     ctx.fillStyle = 'rgba(8, 3, 22, 0.94)';
     ctx.strokeStyle = hasVip ? '#FDE047' : '#38E8FF';
     ctx.lineWidth = 2;
@@ -1231,7 +1233,7 @@ export class OrionRenderer {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `800 ${isP ? 15 : 13}px "JetBrains Mono", "Rubik", system-ui, sans-serif`;
+    ctx.font = `800 ${Math.round((isP ? 15 : 13.5) * bs)}px "JetBrains Mono", "Rubik", system-ui, sans-serif`;
     ctx.fillStyle = '#FFFFFF';
     const label = hasVip
       ? `${vipIcon} ×${game.squadCount}`
