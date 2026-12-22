@@ -32,7 +32,7 @@ const PORT_POS = {
   s4: { x: 308, y: 374, rx: 84, ry: 39 },
   s5: { x: 114, y: 274, rx: 84, ry: 39 },
   s6: { x: 310, y: 190, rx: 85, ry: 40 },
-  s7: { x: 194, y: 86, rx: 95, ry: 44 },
+  s7: { x: 194, y: 96, rx: 95, ry: 44 },
 };
 
 // Strict sequential trail — must cross EVERY bridge & beat EVERY boss to reach ChatGPT!
@@ -586,7 +586,8 @@ export function createClusterMapView({
         hy = pa.y + (pb.y - pa.y) * heroMapState.legT;
       }
     }
-    drawMapHero3D(hx, hy + 2, walking, heroMapState.facing, getHeroById(save.heroId), nowSec);
+    const standFloatY = walking ? 0 : Math.sin(nowSec * 1.7 + pa.x * 0.015) * 3.5;
+    drawMapHero3D(hx, hy + 2 + standFloatY, walking, heroMapState.facing, getHeroById(save.heroId), nowSec);
 
     ctx.restore();
   }
@@ -740,7 +741,7 @@ export function createClusterMapView({
     } else if (!cleared) {
       const bossImg = getSprite(sec.boss.sprite || 'boss_mech') || getSprite('boss_mech');
       if (bossImg && heroMapState.sectorId !== sec.id) {
-        const bh = sec.id === 's7' ? (portrait ? 90 : 76) : (portrait ? 74 : 62);
+        const bh = sec.id === 's7' ? (portrait ? 112 : 94) : (portrait ? 92 : 76);
         const bw = bh * (bossImg.naturalWidth / bossImg.naturalHeight);
         ctx.globalAlpha = 0.94;
         ctx.drawImage(bossImg, p.x - bw * 0.5, cy - bh - 4 + Math.sin(nowSec * 3.2 + p.x) * 3, bw, bh);
@@ -805,21 +806,21 @@ export function createClusterMapView({
 
     ctx.fillStyle = 'rgba(2, 1, 8, 0.72)';
     ctx.beginPath();
-    ctx.ellipse(0, 8, portrait ? 26 : 22, portrait ? 10 : 8.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 8, portrait ? 34 : 28, portrait ? 12.5 : 10.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.strokeStyle = hero.accent || '#FF2EC4';
     ctx.shadowColor = hero.accent || '#FF2EC4';
-    ctx.shadowBlur = 12;
-    ctx.lineWidth = 2;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.ellipse(0, 8, portrait ? 30 : 26, portrait ? 12 : 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 8, portrait ? 39 : 33, portrait ? 15 : 12.5, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.shadowBlur = 0;
 
     const heroImg = getSprite(hero.frontSprite) || getSprite('hero_dima_front');
     if (heroImg) {
-      const drawH = portrait ? 136 : 118;
+      const drawH = portrait ? 186 : 158;
       const drawW = drawH * (heroImg.naturalWidth / heroImg.naturalHeight);
       ctx.translate(0, 6 - bounce - hopY);
       ctx.rotate(tilt);

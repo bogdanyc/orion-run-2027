@@ -1943,6 +1943,7 @@ button {
   position: relative;
   width: 100%;
   height: 100%;
+  --ny-stage-bottom: 196px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1966,7 +1967,7 @@ button {
 
 .ny-scene-top {
   position: relative;
-  z-index: 4;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1991,15 +1992,18 @@ button {
   min-height: 40px;
 }
 
+/* Decoupled from dialogue box height so actors stay 100% rock-steady across every line! */
 .ny-hall-stage {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--ny-stage-bottom, 196px);
   z-index: 3;
-  flex: 1 1 auto;
-  min-height: 200px;
   width: 100%;
   max-width: min(1440px, 100%);
-  margin: 0 auto;
   overflow: visible;
+  pointer-events: none;
 }
 
 .ny-actor {
@@ -2013,20 +2017,20 @@ button {
   align-items: center;
   justify-content: flex-end;
   pointer-events: none;
-  transition: transform 0.28s ease, filter 0.28s ease;
+  transition: transform 0.24s ease, filter 0.24s ease;
 }
 
 /* Fluid viewport-aware heights so characters stay proportional from 960px laptops to 2560px monitors */
 .ny-actor.is-row-back {
-  height: clamp(205px, min(63%, 27vw), 455px);
+  height: clamp(200px, min(58%, 26vw), 430px);
 }
 
 .ny-actor.is-row-front {
-  height: clamp(220px, min(69%, 29.5vw), 495px);
+  height: clamp(215px, min(64%, 28.5vw), 470px);
 }
 
 .ny-actor.is-leader {
-  height: clamp(255px, min(79%, 34vw), 560px);
+  height: clamp(245px, min(73%, 32.5vw), 525px);
 }
 
 .ny-actor-img {
@@ -2050,7 +2054,7 @@ button {
 }
 
 .ny-actor.is-speaking {
-  transform: translateX(-50%) scale(1.06) translateY(-4px);
+  transform: translateX(-50%) scale(1.025);
   z-index: 10 !important;
   opacity: 1;
 }
@@ -2076,7 +2080,7 @@ button {
   flex-shrink: 0;
   width: min(920px, 100%);
   margin: 0 auto;
-  padding: clamp(12px, 1.5vh, 18px) clamp(14px, 1.8vw, 22px);
+  padding: 15px clamp(14px, 1.8vw, 22px);
   gap: clamp(12px, 1.4vw, 18px);
   grid-template-columns: clamp(62px, 5.5vw, 84px) 1fr;
 }
@@ -2086,14 +2090,36 @@ button {
   height: clamp(62px, 5.5vw, 84px);
 }
 
+.ny-vn-box .vn-header-row {
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 8px;
+}
+
 .ny-vn-box .vn-speaker {
   font-size: clamp(14px, 1.2vw, 17px);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ny-vn-box .vn-mood {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.ny-vn-box .vn-step {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .ny-vn-box .vn-text {
-  font-size: clamp(13.5px, 1.15vw, 16.5px);
-  line-height: 1.48;
-  min-height: clamp(44px, 5.2vh, 62px);
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.45;
+  height: 70px;
+  min-height: 70px;
+  overflow-y: auto;
 }
 
 .ny-vn-box .vn-next-btn {
@@ -2166,6 +2192,15 @@ button {
   .hero-tile-frame {
     width: clamp(54px, 9.5vw, 76px);
     height: clamp(54px, 9.5vw, 76px);
+  }
+
+  .ny-scene-shell {
+    --ny-stage-bottom: 200px;
+  }
+
+  .ny-vn-box .vn-text {
+    height: 74px;
+    min-height: 74px;
   }
 
   .ny-actor.is-row-back {
@@ -2331,8 +2366,9 @@ button {
     box-shadow: 0 10px 28px rgba(4, 2, 11, 0.9), 0 0 28px rgba(255, 46, 196, 0.45);
   }
 
-  /* Intro & Ending Hall Scene on Mobile Portrait — bigger heroes & readable VN dialogue */
+  /* Intro & Ending Hall Scene on Mobile Portrait — locked stage & fixed VN text height so heroes never jump */
   .ny-scene-shell {
+    --ny-stage-bottom: calc(226px + env(safe-area-inset-bottom));
     padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
     gap: 8px;
     background-position: center 32%;
@@ -2353,28 +2389,24 @@ button {
     padding: 0 12px;
   }
 
-  .ny-hall-stage {
-    min-height: 240px;
-  }
-
   .ny-actor.is-row-back {
-    height: clamp(144px, 41vw, 210px);
+    height: clamp(132px, min(41vw, 60%), 210px);
   }
 
   .ny-actor.is-row-front {
-    height: clamp(158px, 45vw, 230px);
+    height: clamp(146px, min(45vw, 66%), 230px);
   }
 
   .ny-actor.is-leader {
-    height: clamp(190px, 54vw, 275px);
+    height: clamp(174px, min(54vw, 78%), 275px);
   }
 
   .ny-actor:not(.is-leader).is-speaking {
-    transform: translateX(-50%) scale(1.08) translateY(-4px);
+    transform: translateX(-50%) scale(1.03);
   }
 
   .ny-actor.is-leader.is-speaking {
-    transform: translateX(-50%) scale(1.06) translateY(-4px);
+    transform: translateX(-50%) scale(1.025);
   }
 
   .intro-hall-stage .ny-actor[data-actor="valeria"] { left: 10%; bottom: 14%; }
@@ -2402,23 +2434,24 @@ button {
   }
 
   .ny-vn-box .vn-speaker {
-    font-size: 15.5px;
+    font-size: 15px;
   }
 
   .ny-vn-box .vn-mood {
-    font-size: 11px;
+    font-size: 10.5px;
   }
 
   .ny-vn-box .vn-text {
-    font-size: 14.5px;
-    line-height: 1.45;
-    min-height: 54px;
+    font-size: 14px;
+    line-height: 1.42;
+    height: 104px;
+    min-height: 104px;
   }
 
   .ny-vn-box .vn-next-btn {
     width: 100%;
     padding: 12px 16px;
-    min-height: 48px;
+    min-height: 46px;
     font-size: 14.5px;
   }
 }
@@ -2446,12 +2479,17 @@ button {
     height: 48px;
   }
 
+  .ny-scene-shell {
+    --ny-stage-bottom: 142px;
+  }
+
   .ny-vn-box {
     padding: 8px 14px;
   }
 
   .ny-vn-box .vn-text {
-    min-height: 36px;
+    height: 44px;
+    min-height: 44px;
     font-size: 13px;
   }
 }
