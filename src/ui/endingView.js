@@ -65,7 +65,6 @@ export function renderEndingCutscene({ container, save, lastResult, onFinish }) 
             (slot) => `
             <div class="ny-actor ${slot.isStar ? 'is-leader' : ''} is-row-${slot.row}" data-actor="${slot.hero.id}"
                  style="--slot-x:${slot.x}%; --slot-bottom:${slot.bottom}%; z-index:${slot.z}; --actor-accent:${slot.hero.accent};">
-              <div class="ny-actor-tag">${slot.hero.name}</div>
               <img class="ny-actor-img" src="${getAssetUrl(slot.hero.partySprite || slot.hero.frontSprite)}" alt="${slot.hero.name}" draggable="false" />
               <div class="ny-actor-shadow"></div>
             </div>

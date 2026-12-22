@@ -44,7 +44,6 @@ export function renderIntroDialogue({ container, onComplete }) {
           return `
             <div class="ny-actor ${slot.leader ? 'is-leader' : ''} is-row-${slot.row}" data-actor="${h.id}"
                  style="--slot-x:${slot.x}%; --slot-bottom:${slot.bottom}%; z-index:${slot.z}; --actor-accent:${h.accent};">
-              <div class="ny-actor-tag">${h.name}</div>
               <img class="ny-actor-img" src="${getAssetUrl(h.partySprite || h.frontSprite)}" alt="${h.name}" draggable="false" />
               <div class="ny-actor-shadow"></div>
             </div>

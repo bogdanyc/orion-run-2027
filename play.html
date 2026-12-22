@@ -2053,23 +2053,6 @@ button {
   z-index: 1;
 }
 
-.ny-actor-tag {
-  position: absolute;
-  top: -26px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(8, 3, 22, 0.92);
-  border: 1px solid var(--actor-accent, #38e8ff);
-  color: #ffffff;
-  font-size: clamp(10.5px, 0.9vw, 12.5px);
-  font-weight: 800;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.22s ease, transform 0.22s ease;
-  z-index: 5;
-}
-
 .ny-actor.is-speaking {
   transform: translateX(-50%) scale(1.06) translateY(-4px);
   z-index: 10 !important;
@@ -2080,11 +2063,6 @@ button {
   filter:
     drop-shadow(0 0 14px color-mix(in srgb, var(--actor-accent, #38e8ff) 65%, transparent))
     drop-shadow(0 12px 20px rgba(0, 0, 0, 0.8));
-}
-
-.ny-actor.is-speaking .ny-actor-tag {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .ny-actor.is-dimmed {
@@ -7272,7 +7250,6 @@ function renderIntroDialogue({ container, onComplete }) {
           return `
             <div class="ny-actor ${slot.leader ? 'is-leader' : ''} is-row-${slot.row}" data-actor="${h.id}"
                  style="--slot-x:${slot.x}%; --slot-bottom:${slot.bottom}%; z-index:${slot.z}; --actor-accent:${h.accent};">
-              <div class="ny-actor-tag">${h.name}</div>
               <img class="ny-actor-img" src="${getAssetUrl(h.partySprite || h.frontSprite)}" alt="${h.name}" draggable="false" />
               <div class="ny-actor-shadow"></div>
             </div>
@@ -7639,7 +7616,6 @@ function renderEndingCutscene({ container, save, lastResult, onFinish }) {
             (slot) => `
             <div class="ny-actor ${slot.isStar ? 'is-leader' : ''} is-row-${slot.row}" data-actor="${slot.hero.id}"
                  style="--slot-x:${slot.x}%; --slot-bottom:${slot.bottom}%; z-index:${slot.z}; --actor-accent:${slot.hero.accent};">
-              <div class="ny-actor-tag">${slot.hero.name}</div>
               <img class="ny-actor-img" src="${getAssetUrl(slot.hero.partySprite || slot.hero.frontSprite)}" alt="${slot.hero.name}" draggable="false" />
               <div class="ny-actor-shadow"></div>
             </div>
