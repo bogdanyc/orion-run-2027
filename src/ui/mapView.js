@@ -22,17 +22,17 @@ const LAND_POS = {
   s7: { x: 978, y: 355, rx: 88, ry: 44 },
 };
 
-// Winding serpentine 7-stage vertical path (Mobile Portrait 9:16: zig-zag bottom -> top!)
-const PORT_W = 540;
-const PORT_H = 980;
+// Winding serpentine 7-stage vertical path (Mobile Portrait 9:16: fills phone screen generously!)
+const PORT_W = 420;
+const PORT_H = 770;
 const PORT_POS = {
-  s1: { x: 162, y: 884, rx: 84, ry: 41 },
-  s2: { x: 386, y: 762, rx: 84, ry: 41 },
-  s3: { x: 146, y: 634, rx: 84, ry: 41 },
-  s4: { x: 392, y: 506, rx: 84, ry: 41 },
-  s5: { x: 148, y: 376, rx: 84, ry: 41 },
-  s6: { x: 386, y: 248, rx: 86, ry: 42 },
-  s7: { x: 256, y: 118, rx: 98, ry: 48 },
+  s1: { x: 118, y: 662, rx: 86, ry: 40 },
+  s2: { x: 304, y: 568, rx: 86, ry: 40 },
+  s3: { x: 114, y: 474, rx: 86, ry: 40 },
+  s4: { x: 308, y: 380, rx: 86, ry: 40 },
+  s5: { x: 114, y: 286, rx: 86, ry: 40 },
+  s6: { x: 304, y: 192, rx: 88, ry: 41 },
+  s7: { x: 210, y: 98, rx: 98, ry: 46 },
 };
 
 // Strict sequential trail — must cross EVERY bridge & beat EVERY boss to reach ChatGPT!
@@ -335,9 +335,9 @@ export function createClusterMapView({
     const worldW = portrait ? PORT_W : LAND_W;
     const worldH = portrait ? PORT_H : LAND_H;
     const posMap = portrait ? PORT_POS : LAND_POS;
-    const padTop = portrait ? 68 : 62;
-    const padBot = portrait ? 104 : 92;
-    const padX = portrait ? 12 : 22;
+    const padTop = portrait ? 64 : 62;
+    const padBot = portrait ? 102 : 92;
+    const padX = portrait ? 6 : 22;
     const availW = Math.max(200, viewW - padX * 2);
     const availH = Math.max(200, viewH - padTop - padBot);
     const scale = Math.min(availW / worldW, availH / worldH);
@@ -733,13 +733,14 @@ export function createClusterMapView({
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    // Show actual custom 3D Boss sprite on uncleared unlocked islands (Brad Pitt, MJ, Ice Girl, Metrix, ChatGPT!)
+    // Show actual custom 3D Boss sprite on uncleared unlocked islands
+    const portrait = isPortrait();
     if (!unlocked) {
-      drawHoloFog(p.x, cy - 12, nowSec);
+      drawHoloFog(p.x, cy - 12, nowSec, portrait);
     } else if (!cleared) {
       const bossImg = getSprite(sec.boss.sprite || 'boss_mech') || getSprite('boss_mech');
       if (bossImg && heroMapState.sectorId !== sec.id) {
-        const bh = sec.id === 's7' ? 76 : 62;
+        const bh = sec.id === 's7' ? (portrait ? 90 : 76) : (portrait ? 74 : 62);
         const bw = bh * (bossImg.naturalWidth / bossImg.naturalHeight);
         ctx.globalAlpha = 0.94;
         ctx.drawImage(bossImg, p.x - bw * 0.5, cy - bh - 4 + Math.sin(nowSec * 3.2 + p.x) * 3, bw, bh);
@@ -768,7 +769,7 @@ export function createClusterMapView({
     ctx.restore();
   }
 
-  function drawHoloFog(cx, cy, nowSec) {
+  function drawHoloFog(cx, cy, nowSec, portrait = false) {
     const drift = Math.sin(nowSec * 1.1 + cx * 0.01) * 5;
     ctx.save();
     ctx.fillStyle = 'rgba(147, 51, 234, 0.26)';
@@ -784,8 +785,8 @@ export function createClusterMapView({
       ctx.arc(cx + dx, cy + dy, r, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.fillStyle = 'rgba(245, 208, 254, 0.85)';
-    ctx.font = '700 18px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(245, 208, 254, 0.9)';
+    ctx.font = `700 ${portrait ? 23 : 18}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('🔒', cx, cy - 2);
@@ -793,6 +794,7 @@ export function createClusterMapView({
   }
 
   function drawMapHero3D(x, y, walking, facing, hero, nowSec) {
+    const portrait = isPortrait();
     const stride = walking ? Math.sin(nowSec * 16) : 0;
     const bounce = walking ? Math.abs(stride) * 7 : Math.sin(nowSec * 3.2) * 2;
     const hopY = Math.sin(heroMapState.hop * Math.PI) * 16;
@@ -803,21 +805,21 @@ export function createClusterMapView({
 
     ctx.fillStyle = 'rgba(2, 1, 8, 0.72)';
     ctx.beginPath();
-    ctx.ellipse(0, 8, 22, 8.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 8, portrait ? 26 : 22, portrait ? 10 : 8.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.strokeStyle = hero.accent || '#FF2EC4';
     ctx.shadowColor = hero.accent || '#FF2EC4';
     ctx.shadowBlur = 12;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(0, 8, 26, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 8, portrait ? 30 : 26, portrait ? 12 : 10, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.shadowBlur = 0;
 
     const heroImg = getSprite(hero.frontSprite) || getSprite('hero_dima_front');
     if (heroImg) {
-      const drawH = 98;
+      const drawH = portrait ? 124 : 98;
       const drawW = drawH * (heroImg.naturalWidth / heroImg.naturalHeight);
       ctx.translate(0, 6 - bounce - hopY);
       ctx.rotate(tilt);
@@ -829,21 +831,22 @@ export function createClusterMapView({
   }
 
   function drawIslandLabel(sec, p) {
+    const portrait = isPortrait();
     const unlocked = isSectorUnlocked(save, sec);
     const starsCount = save.cleared[sec.id] || 0;
     const isSelected = sec.id === save.selectedSector;
-    const ly = p.y + p.ry + 44;
+    const ly = p.y + p.ry + (portrait ? 38 : 44);
 
     ctx.save();
     const labelText = unlocked ? sec.name : 'ЗАКРЫТО';
-    ctx.font = '700 13px "JetBrains Mono", "Rubik", system-ui, sans-serif';
+    ctx.font = `800 ${portrait ? 16.5 : 13.5}px "JetBrains Mono", "Rubik", system-ui, sans-serif`;
     const textW = ctx.measureText(labelText).width;
-    const pillW = Math.max(96, textW + 24);
-    const pillH = 26;
+    const pillW = Math.max(portrait ? 116 : 96, textW + (portrait ? 28 : 24));
+    const pillH = portrait ? 32 : 26;
 
-    ctx.fillStyle = isSelected ? 'rgba(20, 8, 46, 0.96)' : 'rgba(7, 3, 18, 0.88)';
-    ctx.strokeStyle = isSelected ? '#FF2EC4' : 'rgba(226, 214, 255, 0.24)';
-    ctx.lineWidth = isSelected ? 1.8 : 1;
+    ctx.fillStyle = isSelected ? 'rgba(20, 8, 46, 0.96)' : 'rgba(7, 3, 18, 0.9)';
+    ctx.strokeStyle = isSelected ? '#FF2EC4' : 'rgba(226, 214, 255, 0.28)';
+    ctx.lineWidth = isSelected ? 2.2 : 1.2;
     ctx.beginPath();
     ctx.roundRect(p.x - pillW * 0.5, ly - pillH * 0.5, pillW, pillH, 999);
     ctx.fill();
@@ -851,13 +854,13 @@ export function createClusterMapView({
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = unlocked ? '#F5F3FF' : '#7C6E9E';
+    ctx.fillStyle = unlocked ? '#F5F3FF' : '#9687BA';
     ctx.fillText(labelText, p.x, ly + 0.5);
 
     if (starsCount > 0) {
-      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.font = `700 ${portrait ? 16 : 13}px system-ui, sans-serif`;
       ctx.fillStyle = '#FDE047';
-      ctx.fillText('★'.repeat(starsCount) + '☆'.repeat(3 - starsCount), p.x, ly + 21);
+      ctx.fillText('★'.repeat(starsCount) + '☆'.repeat(3 - starsCount), p.x, ly + (portrait ? 25 : 21));
     }
     ctx.restore();
   }

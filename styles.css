@@ -1433,51 +1433,82 @@ button {
     font-size: 13px;
   }
 
-  /* Mobile Map Top & Bottom Bars */
+  /* Mobile Map Top & Bottom Bars (Apple HIG 42-48px touch targets & crisp legibility) */
   .world-top-hud {
-    top: max(8px, env(safe-area-inset-top));
+    top: max(10px, env(safe-area-inset-top));
     width: calc(100% - 20px);
-    gap: 6px;
+    gap: 8px;
   }
   .world-brand-group {
-    padding: 5px 8px;
-    gap: 5px;
+    padding: 6px 10px;
+    gap: 7px;
   }
   .brand-name {
-    font-size: 13px;
+    font-size: 16px;
   }
   .res-pill {
-    padding: 2px 7px;
-    font-size: 11px;
+    padding: 4px 10px;
+    font-size: 13px;
   }
   .tactile-pill-btn {
-    height: 34px;
-    padding: 0 9px;
-    gap: 5px;
+    height: 42px;
+    padding: 0 11px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .mini-hero-img {
+    width: 28px;
+    height: 28px;
   }
   .tactile-icon-btn {
-    width: 34px;
-    height: 34px;
-    font-size: 14px;
+    width: 42px;
+    height: 42px;
+    font-size: 17px;
+    border-radius: 12px;
   }
   .world-bottom-bar {
-    bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: max(12px, env(safe-area-inset-bottom));
     width: calc(100% - 20px);
-    padding: 10px 12px;
-    gap: 10px;
+    padding: 13px 15px;
+    gap: 12px;
+    border-radius: 20px;
+  }
+  .wb-kicker {
+    font-size: 12px;
+    gap: 8px;
   }
   .wb-title-row h2 {
-    font-size: 17px;
+    font-size: 21px;
+  }
+  .wb-reward {
+    font-size: 13.5px;
   }
   .btn-chunky-play {
-    min-width: 112px;
-    padding: 11px 14px;
-    font-size: 12.5px;
+    min-width: 132px;
+    min-height: 48px;
+    padding: 12px 18px;
+    font-size: 14.5px;
+  }
+
+  .hud-weapon-chip,
+  .hud-cpu-chip {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .boss-hud-name {
+    font-size: 11.5px;
+  }
+  .hud-pause-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
   }
 
   .control-hint {
-    bottom: max(12px, env(safe-area-inset-bottom));
-    font-size: 10.5px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    font-size: 12.5px;
+    padding: 8px 16px;
     max-width: 92%;
     white-space: normal;
     text-align: center;
@@ -2124,12 +2155,23 @@ button {
   .hstat-row {
     grid-template-columns: 1fr auto;
     grid-template-rows: auto auto;
-    gap: 4px 6px;
+    gap: 5px 6px;
+  }
+
+  .hstat-label {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .hstat-val {
+    grid-column: 2;
+    grid-row: 1;
   }
 
   .hstat-track {
     grid-column: 1 / -1;
-    height: 7px;
+    grid-row: 2;
+    height: 8px;
   }
 
   .roster-grid {
@@ -2155,124 +2197,186 @@ button {
   }
 }
 
-/* ==================== MOBILE PORTRAIT BREAKPOINT (<= 680px) ==================== */
+/* ==================== MOBILE PORTRAIT BREAKPOINT (<= 680px, GENEROUS iOS/ANDROID SCALE) ==================== */
 
 @media (max-width: 680px) {
+  .roster-shell {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .roster-top {
-    padding: max(8px, env(safe-area-inset-top)) 12px 4px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 6px;
   }
 
   .roster-main {
+    flex: none;
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(195px, 34dvh) 1fr;
-    gap: 8px;
-    padding: 2px 10px max(10px, env(safe-area-inset-bottom));
+    grid-template-rows: auto auto;
+    gap: 10px;
+    padding: 2px 12px max(14px, env(safe-area-inset-bottom));
   }
 
+  /* Overlay quote & title so hero stands ~215px+ tall instead of shrinking to 110px! */
   .roster-hero-stage {
-    padding: 8px 10px;
-    border-radius: 16px;
+    height: clamp(265px, 41dvh, 340px);
+    padding: 0;
+    border-radius: 18px;
+    justify-content: flex-end;
   }
 
   .roster-quote-bubble {
-    font-size: 11.5px;
-    padding: 5px 10px;
-    border-radius: 10px;
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
+    font-size: 13px;
+    line-height: 1.32;
+    padding: 7px 12px;
+    border-radius: 12px;
+  }
+
+  .roster-spotlight {
+    height: 100%;
+    padding: 46px 0 42px;
+    align-items: flex-end;
+  }
+
+  .roster-hero-img {
+    height: 100%;
+    max-height: 100%;
+    max-width: 86%;
+  }
+
+  .roster-hero-caption {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    right: 10px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    margin-top: 0;
+  }
+
+  .roster-role-pill {
+    font-size: 11px;
+    padding: 4px 10px;
   }
 
   .roster-hero-caption h1 {
-    font-size: 20px;
+    font-size: 24px;
+  }
+
+  .roster-info-panel {
+    overflow: visible;
+    gap: 10px;
+    padding: 0;
   }
 
   .roster-summary-card {
-    padding: 9px 11px;
-    gap: 7px;
-    border-radius: 14px;
+    padding: 12px 14px;
+    gap: 10px;
+    border-radius: 16px;
   }
 
   .roster-bio {
-    font-size: 12.5px;
-    line-height: 1.35;
+    font-size: 14.5px;
+    line-height: 1.42;
   }
 
   .fact-chip {
-    font-size: 10.5px;
-    padding: 3px 8px;
+    font-size: 12px;
+    padding: 5px 11px;
   }
 
   .hstat-label,
   .hstat-val {
-    font-size: 10.5px;
+    font-size: 12px;
+  }
+
+  .roster-grid-label {
+    font-size: 12px;
   }
 
   .roster-grid-wrap {
-    gap: 5px;
+    gap: 8px;
   }
 
   .roster-grid {
-    grid-auto-rows: minmax(78px, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: 8px;
   }
 
+  /* Full-width portrait inside each card — zero wasted dark margin! */
   .hero-tile {
-    padding: 6px 4px;
-    gap: 4px;
-    border-radius: 12px;
-    min-height: 76px;
+    padding: 5px 5px 7px;
+    gap: 5px;
+    border-radius: 14px;
+    min-height: 0;
   }
 
   .hero-tile-frame {
-    width: clamp(46px, 12.5vw, 58px);
-    height: clamp(46px, 12.5vw, 58px);
-    border-radius: 10px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    max-width: 82px;
+    border-radius: 11px;
   }
 
   .hero-tile-name {
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   .roster-cta {
-    padding: 12px 16px;
-    font-size: 14px;
-    min-height: 46px;
+    position: sticky;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 10;
+    padding: 14px 18px;
+    font-size: 15.5px;
+    min-height: 52px;
+    box-shadow: 0 10px 28px rgba(4, 2, 11, 0.9), 0 0 28px rgba(255, 46, 196, 0.45);
   }
 
-  /* Intro & Ending Hall Scene on Mobile Portrait */
+  /* Intro & Ending Hall Scene on Mobile Portrait — bigger heroes & readable VN dialogue */
   .ny-scene-shell {
-    padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
-    gap: 6px;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+    gap: 8px;
     background-position: center 32%;
   }
 
   .ny-date-badge {
-    padding: 4px 10px;
+    padding: 5px 12px;
   }
 
   .ny-date-badge .brand-name {
-    font-size: 11.5px;
+    font-size: 13.5px;
   }
 
   .ny-skip-btn {
-    font-size: 11px;
-    height: 34px;
-    min-height: 34px;
-    padding: 0 10px;
+    font-size: 12.5px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0 12px;
   }
 
   .ny-hall-stage {
-    min-height: 220px;
+    min-height: 240px;
   }
 
   .ny-actor.is-row-back {
-    height: clamp(128px, 36vw, 195px);
+    height: clamp(144px, 41vw, 210px);
   }
 
   .ny-actor.is-row-front {
-    height: clamp(142px, 40vw, 215px);
+    height: clamp(158px, 45vw, 230px);
   }
 
   .ny-actor.is-leader {
-    height: clamp(172px, 49vw, 260px);
+    height: clamp(190px, 54vw, 275px);
   }
 
   .ny-actor:not(.is-leader).is-speaking {
@@ -2297,25 +2401,35 @@ button {
   .ending-hall-stage .ny-actor.is-leader { left: 50%; bottom: 1%; }
 
   .ny-vn-box {
-    grid-template-columns: 56px 1fr;
-    padding: 10px 12px;
-    gap: 10px;
+    grid-template-columns: 64px 1fr;
+    padding: 12px 14px;
+    gap: 12px;
   }
 
   .ny-vn-box .vn-portrait-col {
-    width: 56px;
-    height: 56px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .ny-vn-box .vn-speaker {
+    font-size: 15.5px;
+  }
+
+  .ny-vn-box .vn-mood {
+    font-size: 11px;
   }
 
   .ny-vn-box .vn-text {
-    font-size: 13px;
-    min-height: 48px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    min-height: 54px;
   }
 
   .ny-vn-box .vn-next-btn {
     width: 100%;
-    padding: 10px 14px;
-    min-height: 44px;
+    padding: 12px 16px;
+    min-height: 48px;
+    font-size: 14.5px;
   }
 }
 
