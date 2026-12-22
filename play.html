@@ -7827,13 +7827,13 @@ const LAND_POS = {
 const PORT_W = 420;
 const PORT_H = 770;
 const PORT_POS = {
-  s1: { x: 118, y: 676, rx: 84, ry: 39 },
+  s1: { x: 118, y: 678, rx: 84, ry: 39 },
   s2: { x: 306, y: 576, rx: 84, ry: 39 },
-  s3: { x: 114, y: 470, rx: 84, ry: 39 },
-  s4: { x: 308, y: 376, rx: 84, ry: 39 },
-  s5: { x: 114, y: 278, rx: 84, ry: 39 },
-  s6: { x: 310, y: 192, rx: 85, ry: 40 },
-  s7: { x: 194, y: 88, rx: 95, ry: 44 },
+  s3: { x: 114, y: 466, rx: 84, ry: 39 },
+  s4: { x: 308, y: 374, rx: 84, ry: 39 },
+  s5: { x: 114, y: 274, rx: 84, ry: 39 },
+  s6: { x: 310, y: 190, rx: 85, ry: 40 },
+  s7: { x: 194, y: 86, rx: 95, ry: 44 },
 };
 
 // Strict sequential trail — must cross EVERY bridge & beat EVERY boss to reach ChatGPT!
@@ -8386,7 +8386,7 @@ function createClusterMapView({
         hy = pa.y + (pb.y - pa.y) * heroMapState.legT;
       }
     }
-    drawMapHero3D(hx, hy - 10, walking, heroMapState.facing, getHeroById(save.heroId), nowSec);
+    drawMapHero3D(hx, hy + 2, walking, heroMapState.facing, getHeroById(save.heroId), nowSec);
 
     ctx.restore();
   }
@@ -8619,7 +8619,7 @@ function createClusterMapView({
 
     const heroImg = getSprite(hero.frontSprite) || getSprite('hero_dima_front');
     if (heroImg) {
-      const drawH = portrait ? 104 : 98;
+      const drawH = portrait ? 136 : 118;
       const drawW = drawH * (heroImg.naturalWidth / heroImg.naturalHeight);
       ctx.translate(0, 6 - bounce - hopY);
       ctx.rotate(tilt);
