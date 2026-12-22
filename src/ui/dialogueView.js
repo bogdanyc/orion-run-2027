@@ -3,18 +3,18 @@ import { INTRO_DIALOGUE, INTRO_SCENE } from '../config/dialogues.js';
 import { getAssetUrl } from '../assets/sprites.js';
 import { sound } from '../audio/sound.js';
 
-// Positioned team members gathered on the left/center hall floor in front of the Christmas tree
-// while Dima stands slightly apart on the right foreground addressing the team!
+// Spacious two-row staging across the wide New Year hall so nobody crowds or hides anyone,
+// keeping the glowing Christmas tree framed in the background and Dima clearly separated on the right.
 const TEAM_STAGE_SLOTS = [
-  { id: 'valeria', x: 11, bottom: 13, h: 62, z: 2 },
-  { id: 'alena', x: 25, bottom: 15, h: 60, z: 1 },
-  { id: 'igor', x: 39, bottom: 15, h: 62, z: 1 },
-  { id: 'katya', x: 52, bottom: 13, h: 61, z: 2 },
-  { id: 'natasha', x: 18, bottom: 5, h: 66, z: 3 },
-  { id: 'katyaz', x: 33, bottom: 5, h: 66, z: 3 },
-  { id: 'vasilisa', x: 47, bottom: 4, h: 66, z: 3 },
+  { id: 'valeria', x: 8, bottom: 13, z: 1, row: 'back' },
+  { id: 'alena', x: 22.5, bottom: 14, z: 1, row: 'back' },
+  { id: 'igor', x: 39, bottom: 14, z: 1, row: 'back' },
+  { id: 'katya', x: 54, bottom: 13, z: 1, row: 'back' },
+  { id: 'natasha', x: 15.5, bottom: 1.5, z: 3, row: 'front' },
+  { id: 'katyaz', x: 30.5, bottom: 1.5, z: 3, row: 'front' },
+  { id: 'vasilisa', x: 46.5, bottom: 1.5, z: 3, row: 'front' },
   // Dima stands clearly separated on the right foreground addressing everyone
-  { id: 'dima', x: 80, bottom: 2, h: 76, z: 5, leader: true },
+  { id: 'dima', x: 84, bottom: 1, z: 5, leader: true, row: 'leader' },
 ];
 
 export function renderIntroDialogue({ container, onComplete }) {
@@ -42,10 +42,10 @@ export function renderIntroDialogue({ container, onComplete }) {
         ${TEAM_STAGE_SLOTS.map((slot) => {
           const h = getHeroById(slot.id);
           return `
-            <div class="ny-actor ${slot.leader ? 'is-leader' : ''}" data-actor="${h.id}"
-                 style="left:${slot.x}%; bottom:${slot.bottom}%; height:${slot.h}%; z-index:${slot.z}; --actor-accent:${h.accent};">
+            <div class="ny-actor ${slot.leader ? 'is-leader' : ''} is-row-${slot.row}" data-actor="${h.id}"
+                 style="--slot-x:${slot.x}%; --slot-bottom:${slot.bottom}%; z-index:${slot.z}; --actor-accent:${h.accent};">
               <div class="ny-actor-tag">${h.name}</div>
-              <img class="ny-actor-img" src="${getAssetUrl(h.frontSprite)}" alt="${h.name}" draggable="false" />
+              <img class="ny-actor-img" src="${getAssetUrl(h.partySprite || h.frontSprite)}" alt="${h.name}" draggable="false" />
               <div class="ny-actor-shadow"></div>
             </div>
           `;

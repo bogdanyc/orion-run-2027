@@ -3,15 +3,15 @@
 // or relative ./assets/sprites/*.webp when hosted on HTTP / GitHub Pages.
 
 export const ASSET_KEYS = [
-  // 8 Team Heroes (front, rear-running, portrait avatars)
-  'hero_valeria_front', 'hero_valeria_back', 'avatar_valeria',
-  'hero_vasilisa_front', 'hero_vasilisa_back', 'avatar_vasilisa',
-  'hero_natasha_front', 'hero_natasha_back', 'avatar_natasha',
-  'hero_katyaz_front', 'hero_katyaz_back', 'avatar_katyaz',
-  'hero_dima_front', 'hero_dima_back', 'avatar_dima',
-  'hero_alena_front', 'hero_alena_back', 'avatar_alena',
-  'hero_igor_front', 'hero_igor_back', 'avatar_igor',
-  'hero_katya_front', 'hero_katya_back', 'avatar_katya',
+  // 8 Team Heroes (front with blaster, gun-free party pose, rear-running, portrait avatars)
+  'hero_valeria_front', 'hero_valeria_party', 'hero_valeria_back', 'avatar_valeria',
+  'hero_vasilisa_front', 'hero_vasilisa_party', 'hero_vasilisa_back', 'avatar_vasilisa',
+  'hero_natasha_front', 'hero_natasha_party', 'hero_natasha_back', 'avatar_natasha',
+  'hero_katyaz_front', 'hero_katyaz_party', 'hero_katyaz_back', 'avatar_katyaz',
+  'hero_dima_front', 'hero_dima_party', 'hero_dima_back', 'avatar_dima',
+  'hero_alena_front', 'hero_alena_party', 'hero_alena_back', 'avatar_alena',
+  'hero_igor_front', 'hero_igor_party', 'hero_igor_back', 'avatar_igor',
+  'hero_katya_front', 'hero_katya_party', 'hero_katya_back', 'avatar_katya',
   // Per-hero VIP Road Rewards
   'vip_mentor_badge',
   'vip_coconut',

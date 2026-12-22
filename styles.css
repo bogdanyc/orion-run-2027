@@ -575,9 +575,10 @@ button {
 
 .world-top-hud {
   position: absolute;
-  top: 12px;
-  left: 14px;
-  right: 14px;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1440px, calc(100% - 28px));
   z-index: 10;
   display: flex;
   align-items: center;
@@ -633,16 +634,16 @@ button {
 
 .world-bottom-bar {
   position: absolute;
-  bottom: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  width: min(630px, calc(100% - 28px));
+  width: min(680px, calc(100% - 28px));
   z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 12px 16px;
+  padding: clamp(11px, 1.4vh, 16px) clamp(14px, 1.8vw, 22px);
   border-radius: 18px;
   background: var(--void-panel);
   border: 1px solid color-mix(in srgb, var(--sec-accent) 52%, rgba(255, 255, 255, 0.16));
@@ -1435,8 +1436,7 @@ button {
   /* Mobile Map Top & Bottom Bars */
   .world-top-hud {
     top: max(8px, env(safe-area-inset-top));
-    left: 10px;
-    right: 10px;
+    width: calc(100% - 20px);
     gap: 6px;
   }
   .world-brand-group {
@@ -1491,23 +1491,29 @@ button {
   }
 }
 
-/* ==================== NEW YEAR 8-HERO ROSTER & DIALOGUE UI ==================== */
+/* ==================== NEW YEAR 8-HERO ROSTER & DIALOGUE UI (CANONICAL RESPONSIVE) ==================== */
 
 .roster-shell {
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(circle at 50% 0%, #1c083a 0%, #060212 68%);
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 25% 0%, rgba(124, 58, 237, 0.24) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 100%, rgba(255, 46, 196, 0.14) 0%, transparent 50%),
+    linear-gradient(180deg, #100526 0%, #060212 68%);
   overflow: hidden;
 }
 
 .roster-top {
+  width: 100%;
+  max-width: 1220px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: max(10px, env(safe-area-inset-top)) 14px 8px;
-  gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) clamp(14px, 2.4vw, 28px) 8px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
@@ -1520,41 +1526,48 @@ button {
 .roster-main {
   flex: 1;
   min-height: 0;
+  width: 100%;
+  max-width: 1220px;
+  max-height: 780px;
+  margin: auto;
   display: grid;
-  grid-template-columns: minmax(220px, 0.9fr) minmax(290px, 1.15fr);
-  gap: 14px;
-  padding: 6px 14px max(12px, env(safe-area-inset-bottom));
+  grid-template-columns: minmax(310px, 0.92fr) minmax(440px, 1.18fr);
+  gap: clamp(14px, 2.2vw, 28px);
+  padding: 6px clamp(14px, 2.4vw, 28px) max(16px, env(safe-area-inset-bottom));
+  align-items: stretch;
 }
 
 .roster-hero-stage {
   position: relative;
-  border-radius: 18px;
+  border-radius: 22px;
   overflow: hidden;
   background-size: cover;
-  background-position: center;
+  background-position: center 45%;
   border: 1px solid rgba(226, 214, 255, 0.22);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  padding: 12px;
-  box-shadow: inset 0 -60px 90px rgba(4, 2, 11, 0.85), 0 0 28px rgba(168, 85, 247, 0.18);
+  justify-content: space-between;
+  padding: clamp(12px, 1.8vh, 20px) clamp(12px, 1.6vw, 20px);
+  box-shadow: inset 0 -72px 96px rgba(4, 2, 11, 0.88), 0 18px 42px rgba(0, 0, 0, 0.45);
+  min-height: 0;
 }
 
 .roster-quote-bubble {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
+  position: relative;
+  z-index: 3;
+  max-width: min(94%, 440px);
   background: rgba(8, 3, 22, 0.88);
   border: 1px solid var(--hero-accent, #38e8ff);
-  border-radius: 12px;
-  padding: 7px 11px;
-  font-size: 12px;
-  line-height: 1.3;
+  border-radius: 14px;
+  padding: clamp(7px, 1vh, 11px) clamp(12px, 1.4vw, 18px);
+  font-size: clamp(12px, 1.05vw, 14.5px);
+  font-weight: 600;
+  line-height: 1.35;
   color: #f5f3ff;
   text-align: center;
-  z-index: 3;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
 }
 
 .roster-spotlight {
@@ -1564,14 +1577,16 @@ button {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-top: 42px;
+  padding: 6px 0 4px;
 }
 
 .roster-hero-img {
   max-height: 100%;
   max-width: 92%;
+  width: auto;
+  height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.78));
   animation: heroFloat 3.2s ease-in-out infinite;
 }
 
@@ -1586,85 +1601,95 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  margin-top: 4px;
+  gap: 5px;
+  margin-top: 2px;
 }
 
 .roster-role-pill {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: clamp(10px, 0.85vw, 11.5px);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 3px 9px;
+  padding: 4px 11px;
   border-radius: 999px;
   border: 1px solid;
-  background: rgba(8, 3, 22, 0.85);
+  background: rgba(8, 3, 22, 0.88);
 }
 
 .roster-hero-caption h1 {
-  font-size: 24px;
+  font-size: clamp(22px, 2.2vw, 34px);
   font-weight: 900;
   letter-spacing: 0.02em;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
 }
 
 .roster-info-panel {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  justify-content: space-between;
+  gap: clamp(10px, 1.5vh, 18px);
   min-height: 0;
   overflow-y: auto;
-  padding-right: 2px;
+  padding: 2px 2px 2px 0;
+}
+
+.roster-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.1vh, 13px);
+  padding: clamp(12px, 1.6vh, 18px) clamp(14px, 1.6vw, 20px);
+  border-radius: 18px;
+  background: rgba(12, 6, 30, 0.78);
+  border: 1px solid rgba(226, 214, 255, 0.16);
+  backdrop-filter: blur(12px);
+  flex-shrink: 0;
 }
 
 .roster-bio {
-  font-size: 13px;
-  line-height: 1.38;
-  color: #e9e4ff;
+  font-size: clamp(13.5px, 1.15vw, 16.5px);
+  line-height: 1.45;
+  color: #f0ebff;
 }
 
 .roster-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
 }
 
 .fact-chip {
-  font-size: 11px;
+  font-size: clamp(11px, 0.9vw, 13px);
   font-weight: 700;
-  padding: 4px 9px;
+  padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(226, 214, 255, 0.16);
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(226, 214, 255, 0.18);
   color: #f5f3ff;
 }
 
 .roster-stats {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  background: rgba(10, 5, 24, 0.72);
-  border: 1px solid rgba(226, 214, 255, 0.14);
-  border-radius: 12px;
-  padding: 8px 10px;
+  gap: 7px;
+  padding-top: 4px;
 }
 
 .hstat-row {
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 64px 1fr 32px;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .hstat-label {
-  font-size: 11px;
+  font-size: clamp(11.5px, 0.9vw, 13px);
   font-weight: 700;
   color: var(--muted);
 }
 
 .hstat-track {
-  height: 7px;
+  height: 9px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
   overflow: hidden;
@@ -1673,115 +1698,95 @@ button {
 .hstat-fill {
   height: 100%;
   border-radius: 999px;
+  transition: width 0.25s ease;
 }
 
-.roster-perks-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.perk-box {
-  background: rgba(12, 6, 28, 0.8);
-  border: 1px solid rgba(226, 214, 255, 0.16);
-  border-radius: 12px;
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.perk-kicker {
+.hstat-val {
   font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--hero-accent, #38e8ff);
-}
-
-.perk-box strong {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #fff;
-}
-
-.perk-box small {
   font-size: 11px;
-  line-height: 1.25;
-  color: var(--muted);
-}
-
-.vip-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 2px;
-}
-
-.vip-mini-icon {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
-  flex-shrink: 0;
-  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.45));
-}
-
-.vip-none-icon {
-  font-size: 22px;
-  width: 30px;
-  text-align: center;
-  flex-shrink: 0;
+  font-weight: 700;
+  color: #d8d1f0;
+  text-align: right;
 }
 
 .roster-grid-wrap {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .roster-grid-label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: clamp(10.5px, 0.85vw, 12px);
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--muted);
+  flex-shrink: 0;
 }
 
 .roster-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(120px, 1fr);
+  gap: clamp(8px, 1vw, 14px);
+  align-content: stretch;
 }
 
 .hero-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 5px 4px;
-  border-radius: 12px;
-  background: rgba(14, 7, 32, 0.85);
+  justify-content: center;
+  gap: clamp(6px, 0.8vh, 10px);
+  padding: clamp(8px, 1.1vh, 14px) clamp(6px, 0.8vw, 12px);
+  border-radius: 16px;
+  background: linear-gradient(165deg, rgba(20, 10, 44, 0.9), rgba(10, 5, 24, 0.92));
   border: 1.5px solid rgba(226, 214, 255, 0.16);
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  min-height: 88px;
+}
+
+.hero-tile:hover {
+  border-color: color-mix(in srgb, var(--tile-accent, #38e8ff) 65%, rgba(255, 255, 255, 0.3));
+  transform: translateY(-2px);
 }
 
 .hero-tile.selected {
   border-color: var(--tile-accent, #38e8ff);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--tile-accent, #38e8ff) 45%, transparent);
-  background: rgba(28, 12, 60, 0.95);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--tile-accent, #38e8ff) 42%, transparent), inset 0 0 18px color-mix(in srgb, var(--tile-accent, #38e8ff) 14%, transparent);
+  background: linear-gradient(165deg, rgba(34, 15, 72, 0.96), rgba(15, 7, 36, 0.96));
   transform: translateY(-2px);
 }
 
+.hero-tile-frame {
+  width: clamp(64px, min(8vw, 12.2vh), 114px);
+  height: clamp(64px, min(8vw, 12.2vh), 114px);
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(72, 34, 134, 0.55), rgba(6, 2, 18, 0.95));
+  border: 1px solid rgba(226, 214, 255, 0.16);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.hero-tile.selected .hero-tile-frame {
+  border-color: color-mix(in srgb, var(--tile-accent, #38e8ff) 75%, #fff);
+}
+
 .hero-tile-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  background: rgba(4, 2, 14, 0.8);
+  object-position: top center;
 }
 
 .hero-tile-name {
-  font-size: 11px;
+  font-size: clamp(11.5px, 1vw, 14.5px);
   font-weight: 800;
   color: #f5f3ff;
   white-space: nowrap;
@@ -1791,93 +1796,23 @@ button {
 }
 
 .roster-cta {
-  margin-top: auto;
   width: 100%;
-  padding: 13px 16px;
-  font-size: 15px;
-}
-
-/* Intro & Team Strip */
-.intro-headline {
-  text-align: center;
-  max-width: 560px;
-  z-index: 2;
-  padding: 0 12px;
-}
-
-.intro-kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #38e8ff;
-  margin-bottom: 4px;
-}
-
-.intro-sub {
-  font-size: 13px;
-  line-height: 1.38;
-  color: #f5f3ff;
-  background: rgba(8, 3, 22, 0.78);
-  border: 1px solid rgba(56, 232, 255, 0.28);
-  border-radius: 12px;
-  padding: 8px 12px;
-}
-
-.intro-spotlight {
-  flex: 1;
-  min-height: 120px;
-}
-
-.intro-team-strip {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  z-index: 2;
-  flex-wrap: wrap;
-}
-
-.intro-mini-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid rgba(226, 214, 255, 0.22);
-  opacity: 0.55;
-  transform: scale(0.92);
-  transition: all 0.2s ease;
-  background: #0b061a;
-}
-
-.intro-mini-avatar.speaking {
-  opacity: 1;
-  transform: scale(1.14);
-  border-color: #38e8ff;
-  box-shadow: 0 0 12px rgba(56, 232, 255, 0.7);
-}
-
-.intro-mini-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.vn-hint {
-  font-size: 11px;
-  color: var(--muted);
+  padding: clamp(13px, 1.5vh, 17px) 22px;
+  font-size: clamp(14px, 1.1vw, 16.5px);
+  flex-shrink: 0;
 }
 
 /* Pre-Bridge Compact Story Dialogue Modal */
 .bridge-vn-card {
-  width: min(460px, 92vw);
+  width: min(500px, 92vw);
   background: rgba(10, 5, 26, 0.96);
   border: 1.5px solid rgba(56, 232, 255, 0.45);
-  border-radius: 18px;
-  padding: 14px;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75);
+  border-radius: 20px;
+  padding: clamp(14px, 2vw, 20px);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.78);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   cursor: pointer;
 }
 
@@ -1885,11 +1820,12 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .bridge-vn-sector {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 800;
   color: #38e8ff;
   letter-spacing: 0.06em;
@@ -1899,20 +1835,21 @@ button {
   font-size: 12px;
   font-weight: 700;
   color: var(--muted);
-  padding: 4px 8px;
+  padding: 6px 12px;
+  min-height: 32px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .bridge-vn-body {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .bridge-vn-avatar {
-  width: 68px;
-  height: 68px;
+  width: clamp(62px, 8vw, 78px);
+  height: clamp(62px, 8vw, 78px);
   border-radius: 14px;
   object-fit: cover;
   border: 2px solid rgba(255, 46, 196, 0.5);
@@ -1923,24 +1860,25 @@ button {
 .bridge-vn-text-col {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
+  min-width: 0;
 }
 
 .bridge-vn-name {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 900;
 }
 
 .bridge-vn-name span {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--muted);
   margin-left: 6px;
 }
 
 .bridge-vn-line {
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: clamp(13.5px, 1.1vw, 15px);
+  line-height: 1.45;
   color: #f5f3ff;
 }
 
@@ -1952,65 +1890,17 @@ button {
 
 .bridge-vn-step {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
 .bridge-vn-next {
-  padding: 9px 18px;
+  padding: 10px 20px;
+  min-height: 44px;
   font-size: 13px;
 }
 
-@media (max-width: 720px) {
-  .roster-main {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(195px, 33dvh) 1fr;
-    gap: 8px;
-    padding: 4px 10px max(10px, env(safe-area-inset-bottom));
-  }
-
-  .roster-quote-bubble {
-    font-size: 11px;
-    padding: 5px 8px;
-  }
-
-  .roster-spotlight {
-    padding-top: 42px;
-  }
-
-  .roster-hero-caption h1 {
-    font-size: 19px;
-  }
-
-  .roster-bio {
-    font-size: 12px;
-  }
-
-  .roster-perks-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-
-  .perk-box {
-    padding: 7px 8px;
-  }
-
-  .hero-tile-avatar {
-    width: 38px;
-    height: 38px;
-  }
-
-  .hero-tile-name {
-    font-size: 10px;
-  }
-
-  .roster-cta {
-    padding: 11px 14px;
-    font-size: 14px;
-  }
-}
-
-/* ==================== NEW YEAR PARTY HALL CUTSCENE STAGE ==================== */
+/* ==================== NEW YEAR PARTY HALL CUTSCENE STAGE (CANONICAL RESPONSIVE) ==================== */
 
 .ny-scene-shell {
   position: relative;
@@ -2019,11 +1909,11 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  gap: clamp(6px, 1vh, 12px);
+  padding: max(12px, env(safe-area-inset-top)) clamp(12px, 2vw, 24px) max(14px, env(safe-area-inset-bottom));
   background-color: #070316;
   background-size: cover;
-  background-position: center 40%;
+  background-position: center 42%;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -2032,7 +1922,7 @@ button {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(5, 2, 16, 0.56) 0%, rgba(5, 2, 16, 0.08) 24%, rgba(5, 2, 16, 0.14) 68%, rgba(5, 2, 16, 0.86) 100%);
+    linear-gradient(180deg, rgba(5, 2, 16, 0.52) 0%, rgba(5, 2, 16, 0.06) 24%, rgba(5, 2, 16, 0.14) 68%, rgba(5, 2, 16, 0.86) 100%);
   pointer-events: none;
   z-index: 1;
 }
@@ -2043,8 +1933,10 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
   flex-shrink: 0;
 }
 
@@ -2052,35 +1944,52 @@ button {
   background: rgba(8, 3, 22, 0.78);
   border: 1px solid rgba(56, 232, 255, 0.35);
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: 6px 14px;
   backdrop-filter: blur(8px);
 }
 
 .ny-skip-btn {
   flex-shrink: 0;
   white-space: nowrap;
+  min-height: 40px;
 }
 
 .ny-hall-stage {
   position: relative;
   z-index: 3;
   flex: 1 1 auto;
-  min-height: 180px;
+  min-height: 200px;
   width: 100%;
-  max-width: 960px;
+  max-width: min(1440px, 100%);
   margin: 0 auto;
   overflow: visible;
 }
 
 .ny-actor {
   position: absolute;
+  left: var(--slot-x, 50%);
+  bottom: var(--slot-bottom, 4%);
   transform: translateX(-50%);
+  transform-origin: bottom center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
   pointer-events: none;
-  transition: transform 0.28s ease, filter 0.28s ease, opacity 0.28s ease;
+  transition: transform 0.28s ease, filter 0.28s ease;
+}
+
+/* Fluid viewport-aware heights so characters stay proportional from 960px laptops to 2560px monitors */
+.ny-actor.is-row-back {
+  height: clamp(205px, min(63%, 27vw), 455px);
+}
+
+.ny-actor.is-row-front {
+  height: clamp(220px, min(69%, 29.5vw), 495px);
+}
+
+.ny-actor.is-leader {
+  height: clamp(255px, min(79%, 34vw), 560px);
 }
 
 .ny-actor-img {
@@ -2090,14 +1999,14 @@ button {
   object-fit: contain;
   position: relative;
   z-index: 2;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.72));
 }
 
 .ny-actor-shadow {
   position: absolute;
   bottom: -4px;
   width: 72%;
-  height: 14px;
+  height: 15px;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(2, 1, 8, 0.78) 0%, rgba(2, 1, 8, 0) 72%);
   z-index: 1;
@@ -2105,13 +2014,13 @@ button {
 
 .ny-actor-tag {
   position: absolute;
-  top: -22px;
-  padding: 2px 8px;
+  top: -26px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(8, 3, 22, 0.9);
+  background: rgba(8, 3, 22, 0.92);
   border: 1px solid var(--actor-accent, #38e8ff);
   color: #ffffff;
-  font-size: 10.5px;
+  font-size: clamp(10.5px, 0.9vw, 12.5px);
   font-weight: 800;
   white-space: nowrap;
   opacity: 0;
@@ -2129,7 +2038,7 @@ button {
 .ny-actor.is-speaking .ny-actor-img {
   filter:
     drop-shadow(0 0 14px color-mix(in srgb, var(--actor-accent, #38e8ff) 65%, transparent))
-    drop-shadow(0 10px 18px rgba(0, 0, 0, 0.78));
+    drop-shadow(0 12px 20px rgba(0, 0, 0, 0.8));
 }
 
 .ny-actor.is-speaking .ny-actor-tag {
@@ -2139,7 +2048,7 @@ button {
 
 .ny-actor.is-dimmed {
   opacity: 1;
-  filter: brightness(0.82);
+  filter: brightness(0.84);
 }
 
 .ny-actor.is-leader .ny-actor-shadow {
@@ -2150,30 +2059,185 @@ button {
   position: relative;
   z-index: 6;
   flex-shrink: 0;
-  max-width: 820px;
+  width: min(920px, 100%);
   margin: 0 auto;
-  padding: 12px 15px;
-  gap: 12px;
-  grid-template-columns: 70px 1fr;
+  padding: clamp(12px, 1.5vh, 18px) clamp(14px, 1.8vw, 22px);
+  gap: clamp(12px, 1.4vw, 18px);
+  grid-template-columns: clamp(62px, 5.5vw, 84px) 1fr;
 }
 
 .ny-vn-box .vn-portrait-col {
-  width: 70px;
-  height: 70px;
+  width: clamp(62px, 5.5vw, 84px);
+  height: clamp(62px, 5.5vw, 84px);
+}
+
+.ny-vn-box .vn-speaker {
+  font-size: clamp(14px, 1.2vw, 17px);
 }
 
 .ny-vn-box .vn-text {
-  font-size: 14px;
-  line-height: 1.42;
-  min-height: 44px;
+  font-size: clamp(13.5px, 1.15vw, 16.5px);
+  line-height: 1.48;
+  min-height: clamp(44px, 5.2vh, 62px);
 }
 
 .ny-vn-box .vn-next-btn {
-  padding: 9px 16px;
-  font-size: 12.5px;
+  padding: 10px 20px;
+  min-height: 44px;
+  font-size: clamp(12.5px, 0.95vw, 14px);
 }
 
+/* ==================== TABLET & MEDIUM BREAKPOINT (<= 920px) ==================== */
+
+@media (max-width: 920px) {
+  .roster-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(220px, 37dvh) 1fr;
+    gap: 12px;
+    max-width: 720px;
+    max-height: none;
+    margin: 0 auto;
+    padding: 4px 16px max(14px, env(safe-area-inset-bottom));
+  }
+
+  .roster-hero-stage {
+    padding: 10px 14px;
+    border-radius: 18px;
+  }
+
+  .roster-info-panel {
+    gap: 10px;
+  }
+
+  .roster-summary-card {
+    padding: 11px 14px;
+    gap: 8px;
+  }
+
+  .roster-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding-top: 2px;
+  }
+
+  .hstat-row {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 4px 6px;
+  }
+
+  .hstat-track {
+    grid-column: 1 / -1;
+    height: 7px;
+  }
+
+  .roster-grid {
+    grid-auto-rows: minmax(92px, 1fr);
+    gap: 8px;
+  }
+
+  .hero-tile-frame {
+    width: clamp(54px, 9.5vw, 76px);
+    height: clamp(54px, 9.5vw, 76px);
+  }
+
+  .ny-actor.is-row-back {
+    height: clamp(175px, min(55%, 30vw), 330px);
+  }
+
+  .ny-actor.is-row-front {
+    height: clamp(190px, min(60%, 33vw), 360px);
+  }
+
+  .ny-actor.is-leader {
+    height: clamp(220px, min(70%, 38vw), 420px);
+  }
+}
+
+/* ==================== MOBILE PORTRAIT BREAKPOINT (<= 680px) ==================== */
+
 @media (max-width: 680px) {
+  .roster-top {
+    padding: max(8px, env(safe-area-inset-top)) 12px 4px;
+  }
+
+  .roster-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(195px, 34dvh) 1fr;
+    gap: 8px;
+    padding: 2px 10px max(10px, env(safe-area-inset-bottom));
+  }
+
+  .roster-hero-stage {
+    padding: 8px 10px;
+    border-radius: 16px;
+  }
+
+  .roster-quote-bubble {
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 10px;
+  }
+
+  .roster-hero-caption h1 {
+    font-size: 20px;
+  }
+
+  .roster-summary-card {
+    padding: 9px 11px;
+    gap: 7px;
+    border-radius: 14px;
+  }
+
+  .roster-bio {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .fact-chip {
+    font-size: 10.5px;
+    padding: 3px 8px;
+  }
+
+  .hstat-label,
+  .hstat-val {
+    font-size: 10.5px;
+  }
+
+  .roster-grid-wrap {
+    gap: 5px;
+  }
+
+  .roster-grid {
+    grid-auto-rows: minmax(78px, 1fr);
+    gap: 6px;
+  }
+
+  .hero-tile {
+    padding: 6px 4px;
+    gap: 4px;
+    border-radius: 12px;
+    min-height: 76px;
+  }
+
+  .hero-tile-frame {
+    width: clamp(46px, 12.5vw, 58px);
+    height: clamp(46px, 12.5vw, 58px);
+    border-radius: 10px;
+  }
+
+  .hero-tile-name {
+    font-size: 11px;
+  }
+
+  .roster-cta {
+    padding: 12px 16px;
+    font-size: 14px;
+    min-height: 46px;
+  }
+
+  /* Intro & Ending Hall Scene on Mobile Portrait */
   .ny-scene-shell {
     padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
     gap: 6px;
@@ -2181,7 +2245,7 @@ button {
   }
 
   .ny-date-badge {
-    padding: 4px 9px;
+    padding: 4px 10px;
   }
 
   .ny-date-badge .brand-name {
@@ -2190,72 +2254,100 @@ button {
 
   .ny-skip-btn {
     font-size: 11px;
-    height: 30px;
-    padding: 0 9px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0 10px;
   }
 
   .ny-hall-stage {
     min-height: 220px;
   }
 
-  /* Responsive width-clamped sizing on portrait phones so all 8 full-body heroes stay crisp and uncrowded below the Christmas tree! */
-  .ny-actor:not(.is-leader) {
-    height: clamp(128px, 39vw, 215px) !important;
-    transform: translateX(-50%);
-    transform-origin: bottom center;
+  .ny-actor.is-row-back {
+    height: clamp(128px, 36vw, 195px);
   }
 
-  .ny-actor:not(.is-leader).is-speaking {
-    transform: translateX(-50%) scale(1.09) translateY(-4px);
-    transform-origin: bottom center;
-  }
-
-  .intro-hall-stage .ny-actor[data-actor="valeria"] { left: 12% !important; bottom: 24% !important; }
-  .intro-hall-stage .ny-actor[data-actor="alena"] { left: 27% !important; bottom: 26% !important; }
-  .intro-hall-stage .ny-actor[data-actor="igor"] { left: 42% !important; bottom: 26% !important; }
-  .intro-hall-stage .ny-actor[data-actor="katya"] { left: 57% !important; bottom: 24% !important; }
-  .intro-hall-stage .ny-actor[data-actor="natasha"] { left: 17% !important; bottom: 5% !important; }
-  .intro-hall-stage .ny-actor[data-actor="katyaz"] { left: 35% !important; bottom: 5% !important; }
-  .intro-hall-stage .ny-actor[data-actor="vasilisa"] { left: 53% !important; bottom: 4% !important; }
-
-  .intro-hall-stage .ny-actor.is-leader {
-    left: 82% !important;
-    bottom: 2% !important;
+  .ny-actor.is-row-front {
+    height: clamp(142px, 40vw, 215px);
   }
 
   .ny-actor.is-leader {
-    height: clamp(160px, 49vw, 260px) !important;
-    transform: translateX(-50%);
-    transform-origin: bottom center;
+    height: clamp(172px, 49vw, 260px);
+  }
+
+  .ny-actor:not(.is-leader).is-speaking {
+    transform: translateX(-50%) scale(1.08) translateY(-4px);
   }
 
   .ny-actor.is-leader.is-speaking {
-    transform: translateX(-50%) scale(1.07) translateY(-4px);
-    transform-origin: bottom center;
+    transform: translateX(-50%) scale(1.06) translateY(-4px);
   }
 
+  .intro-hall-stage .ny-actor[data-actor="valeria"] { left: 10%; bottom: 14%; }
+  .intro-hall-stage .ny-actor[data-actor="alena"] { left: 25%; bottom: 16%; }
+  .intro-hall-stage .ny-actor[data-actor="igor"] { left: 41%; bottom: 16%; }
+  .intro-hall-stage .ny-actor[data-actor="katya"] { left: 56%; bottom: 14%; }
+  .intro-hall-stage .ny-actor[data-actor="natasha"] { left: 16%; bottom: 2%; }
+  .intro-hall-stage .ny-actor[data-actor="katyaz"] { left: 33%; bottom: 2%; }
+  .intro-hall-stage .ny-actor[data-actor="vasilisa"] { left: 51%; bottom: 2%; }
+  .intro-hall-stage .ny-actor.is-leader { left: 82%; bottom: 1%; }
+
+  .ending-hall-stage .ny-actor.is-row-back { bottom: 15%; }
+  .ending-hall-stage .ny-actor.is-row-front { bottom: 3%; }
+  .ending-hall-stage .ny-actor.is-leader { left: 50%; bottom: 1%; }
+
   .ny-vn-box {
-    grid-template-columns: 54px 1fr;
+    grid-template-columns: 56px 1fr;
     padding: 10px 12px;
     gap: 10px;
   }
 
   .ny-vn-box .vn-portrait-col {
-    width: 54px;
-    height: 54px;
+    width: 56px;
+    height: 56px;
   }
 
   .ny-vn-box .vn-text {
     font-size: 13px;
-    min-height: 50px;
-  }
-
-  .ny-vn-box .vn-hint {
-    display: none;
+    min-height: 48px;
   }
 
   .ny-vn-box .vn-next-btn {
     width: 100%;
-    padding: 9px 12px;
+    padding: 10px 14px;
+    min-height: 44px;
+  }
+}
+
+/* ==================== SHORT LANDSCAPE PHONES / COMPACT HEIGHT (<= 560px tall) ==================== */
+
+@media (max-height: 560px) and (min-width: 681px) {
+  .roster-main {
+    grid-template-columns: minmax(220px, 0.78fr) 1fr;
+    gap: 12px;
+  }
+
+  .roster-summary-card {
+    padding: 8px 12px;
+    gap: 5px;
+  }
+
+  .roster-grid {
+    grid-auto-rows: minmax(74px, 1fr);
+    gap: 6px;
+  }
+
+  .hero-tile-frame {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ny-vn-box {
+    padding: 8px 14px;
+  }
+
+  .ny-vn-box .vn-text {
+    min-height: 36px;
+    font-size: 13px;
   }
 }

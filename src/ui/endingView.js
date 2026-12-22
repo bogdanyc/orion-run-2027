@@ -27,17 +27,23 @@ export function renderEndingCutscene({ container, save, lastResult, onFinish }) 
 
   const hallUrl = getAssetUrl('bg_newyear_hall');
 
-  // Arrange all 8 heroes celebrating together in front of the glowing Christmas tree!
+  // Arrange all 8 heroes celebrating together with generous spacing around the active hero and glowing tree!
   const others = HEROES.filter((h) => h.id !== activeHero.id);
+  const otherSlots = [
+    { x: 9, bottom: 14, z: 1, row: 'back' },
+    { x: 25, bottom: 14, z: 1, row: 'back' },
+    { x: 74, bottom: 14, z: 1, row: 'back' },
+    { x: 90, bottom: 14, z: 1, row: 'back' },
+    { x: 17, bottom: 4, z: 3, row: 'front' },
+    { x: 34, bottom: 4, z: 3, row: 'front' },
+    { x: 82, bottom: 4, z: 3, row: 'front' },
+  ];
   const partySlots = [
     ...others.map((h, i) => ({
       hero: h,
-      x: [12, 24, 36, 64, 76, 88, 50][i],
-      bottom: i % 2 === 0 ? 12 : 6,
-      h: i % 2 === 0 ? 60 : 65,
-      z: i % 2 === 0 ? 2 : 3,
+      ...otherSlots[i],
     })),
-    { hero: activeHero, x: 50, bottom: 2, h: 78, z: 6, isStar: true },
+    { hero: activeHero, x: 52, bottom: 2, z: 6, isStar: true, row: 'leader' },
   ];
 
   container.innerHTML = `
@@ -53,14 +59,14 @@ export function renderEndingCutscene({ container, save, lastResult, onFinish }) 
         <button class="tactile-pill-btn ny-skip-btn" id="end-skip">НА КАРТУ →</button>
       </header>
 
-      <div class="ny-hall-stage">
+      <div class="ny-hall-stage ending-hall-stage">
         ${partySlots
           .map(
             (slot) => `
-            <div class="ny-actor ${slot.isStar ? 'is-leader' : ''}" data-actor="${slot.hero.id}"
-                 style="left:${slot.x}%; bottom:${slot.bottom}%; height:${slot.h}%; z-index:${slot.z}; --actor-accent:${slot.hero.accent};">
+            <div class="ny-actor ${slot.isStar ? 'is-leader' : ''} is-row-${slot.row}" data-actor="${slot.hero.id}"
+                 style="--slot-x:${slot.x}%; --slot-bottom:${slot.bottom}%; z-index:${slot.z}; --actor-accent:${slot.hero.accent};">
               <div class="ny-actor-tag">${slot.hero.name}</div>
-              <img class="ny-actor-img" src="${getAssetUrl(slot.hero.frontSprite)}" alt="${slot.hero.name}" draggable="false" />
+              <img class="ny-actor-img" src="${getAssetUrl(slot.hero.partySprite || slot.hero.frontSprite)}" alt="${slot.hero.name}" draggable="false" />
               <div class="ny-actor-shadow"></div>
             </div>
           `

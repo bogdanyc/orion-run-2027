@@ -9,6 +9,7 @@ function renderStatBar(label, value, color) {
       <div class="hstat-track">
         <div class="hstat-fill" style="width:${pct}%; background:${color};"></div>
       </div>
+      <span class="hstat-val">${value}/5</span>
     </div>
   `;
 }
@@ -43,16 +44,18 @@ export function renderHeroSelectScreen({ container, save, onSelectHero, onContin
         </section>
 
         <section class="roster-info-panel" style="--hero-accent: ${active.accent};">
-          <p class="roster-bio">${active.bio}</p>
+          <div class="roster-summary-card">
+            <p class="roster-bio">${active.bio}</p>
 
-          <div class="roster-facts">
-            ${active.facts.map((f) => `<span class="fact-chip">${f}</span>`).join('')}
-          </div>
+            <div class="roster-facts">
+              ${active.facts.map((f) => `<span class="fact-chip">${f}</span>`).join('')}
+            </div>
 
-          <div class="roster-stats">
-            ${renderStatBar('Урон', active.stats.damage, '#FF2EC4')}
-            ${renderStatBar('Темп', active.stats.fireRate, '#38E8FF')}
-            ${renderStatBar('Защита', active.stats.defense, '#FDE047')}
+            <div class="roster-stats">
+              ${renderStatBar('Урон', active.stats.damage, '#FF2EC4')}
+              ${renderStatBar('Темп', active.stats.fireRate, '#38E8FF')}
+              ${renderStatBar('Защита', active.stats.defense, '#FDE047')}
+            </div>
           </div>
 
           <div class="roster-grid-wrap">
@@ -62,7 +65,9 @@ export function renderHeroSelectScreen({ container, save, onSelectHero, onContin
                 const isSel = h.id === active.id;
                 return `
                   <button class="hero-tile ${isSel ? 'selected' : ''}" data-hero="${h.id}" style="--tile-accent:${h.accent};">
-                    <img class="hero-tile-avatar" src="${getAssetUrl(h.avatarSprite)}" alt="${h.name}" draggable="false" />
+                    <div class="hero-tile-frame">
+                      <img class="hero-tile-avatar" src="${getAssetUrl(h.avatarSprite)}" alt="${h.name}" draggable="false" />
+                    </div>
                     <span class="hero-tile-name">${h.name}</span>
                   </button>
                 `;
@@ -71,7 +76,7 @@ export function renderHeroSelectScreen({ container, save, onSelectHero, onContin
           </div>
 
           <button class="btn-chunky-primary roster-cta" id="roster-go">
-            ИГРАТЬ ЗА ${active.name.toUpperCase()} →
+            ИГРАТЬ ЗА ${(active.nameAcc || active.name).toUpperCase()} →
           </button>
         </section>
       </main>
