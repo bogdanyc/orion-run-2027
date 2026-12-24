@@ -152,7 +152,7 @@ export const HEROES = [
       name: 'СНОУБОРД',
       badgeLabel: 'СНОУБОРД',
       sprite: 'vip_snowboard',
-      desc: 'Едет на сноуборде прямо на босса',
+      desc: 'Вся толпа мчит на сноуборде прямо на босса',
       accent: '#38E8FF',
       duration: 999,
     },

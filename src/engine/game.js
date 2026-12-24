@@ -481,6 +481,25 @@ export class OrionGameEngine {
   }
 
   getSquadVisualOffsets() {
+    if (this.vipTimer > 0 && this.vipKind === 'snowboard') {
+      // Horizontal heel-edge snowboard formation ("на заднем канте"): whole crowd rides side-by-side on one wide board!
+      const visible = Math.min(this.squadCount, 36);
+      const halfSpan = Math.min(0.39, 0.08 + Math.sqrt(Math.min(this.squadCount, 40)) * 0.046);
+      const rows = visible <= 7 ? 1 : 2;
+      const perRow = Math.ceil(visible / rows);
+      const offsets = [];
+      for (let i = 0; i < visible; i++) {
+        const row = i < perRow ? 0 : 1;
+        const idxInRow = row === 0 ? i : i - perRow;
+        const rowCount = row === 0 ? perRow : visible - perRow;
+        const frac = rowCount > 1 ? idxInRow / (rowCount - 1) - 0.5 : 0;
+        const dx = frac * halfSpan * 2 * (row === 1 ? 0.88 : 1.0);
+        const dz = row === 0 ? 0.14 : -0.14;
+        offsets.push({ dx, dz });
+      }
+      return offsets;
+    }
+
     const visible = Math.min(this.squadCount, 46);
     const offsets = [];
     for (let i = 0; i < visible; i++) {
@@ -738,10 +757,11 @@ export class OrionGameEngine {
     }
 
     if (this.vipKind === 'snowboard') {
-      // Crisp frosty snow spray kicked up behind the carving snowboard!
-      if (Math.random() < dt * 24) {
-        this.spawnParticles(this.playerX + (Math.random() - 0.5) * 0.14, -0.35, 0.05, '#E0F2FE', 1, 0.35);
-        this.spawnParticles(this.playerX + (Math.random() - 0.5) * 0.14, -0.35, 0.05, '#38E8FF', 1, 0.3);
+      // Crisp frosty snow spray kicked up across the entire horizontal heel edge!
+      const spread = Math.max(0.28, this.getSquadFootprintHalfW() * 2.2);
+      if (Math.random() < dt * 36) {
+        this.spawnParticles(this.playerX + (Math.random() - 0.5) * spread, -0.42, 0.06, '#E0F2FE', 1, 0.42);
+        this.spawnParticles(this.playerX + (Math.random() - 0.5) * spread, -0.42, 0.06, '#38E8FF', 1, 0.36);
       }
       return;
     }
