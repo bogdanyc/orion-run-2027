@@ -15,7 +15,7 @@ import { RoadProjection } from './engine/projection.js';
 import { OrionGameEngine } from './engine/game.js?v=202707';
 import { OrionRenderer } from './render/renderer.js?v=202707';
 import { createClusterMapView } from './ui/mapView.js?v=202707';
-import { renderHeroSelectScreen } from './ui/heroSelectView.js?v=202707';
+import { renderHeroSelectScreen } from './ui/heroSelectView.js?v=202708';
 import { renderIntroDialogue, showBridgeDialogueModal } from './ui/dialogueView.js?v=202707';
 import { renderEndingCutscene } from './ui/endingView.js?v=202707';
 import { getAssetUrl, preloadAllSprites } from './assets/sprites.js';
@@ -70,12 +70,10 @@ function showIntroScreen() {
 }
 
 function showHeroSelectScreen() {
-  const prevShell = appRoot.querySelector('.roster-shell');
-  const prevScrollTop = prevShell ? prevShell.scrollTop : 0;
   cleanupViews();
   currentScreen = 'heroes';
 
-  renderHeroSelectScreen({
+  activeCutscene = renderHeroSelectScreen({
     container: appRoot,
     save,
     onSelectHero(heroId) {
@@ -83,7 +81,6 @@ function showHeroSelectScreen() {
       sound.playUiClick();
       save.heroId = heroId;
       persistSave(save);
-      showHeroSelectScreen();
     },
     onContinue() {
       sound.init();
@@ -92,24 +89,14 @@ function showHeroSelectScreen() {
       persistSave(save);
       showMapScreen();
     },
-    onWatchIntro() {
-      sound.init();
-      sound.playUiClick();
-      showIntroScreen();
-    },
     onToggleMute() {
       sound.init();
       save.muted = !save.muted;
       sound.setMuted(save.muted);
       persistSave(save);
-      showHeroSelectScreen();
+      return save.muted;
     },
   });
-
-  if (prevScrollTop > 0) {
-    const nextShell = appRoot.querySelector('.roster-shell');
-    if (nextShell) nextShell.scrollTop = prevScrollTop;
-  }
 }
 
 function showEndingScreen(lastResult = null) {
