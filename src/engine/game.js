@@ -884,13 +884,14 @@ export class OrionGameEngine {
   }
 
   _explodeBarrel(c) {
+    const isBufet = this.sector && this.sector.levelTheme === 'alkobufet';
     sound.playExplosion(true);
     this.addShake(9);
     this.hitstop = 0.035;
-    this.spawnShockwave(c.x, c.z, '#00E5FF', 1.25);
-    this.spawnShockwave(c.x, c.z, '#D946EF', 0.88);
-    this.spawnParticles(c.x, c.z, 0.25, '#00E5FF', 22, 1.5);
-    this.spawnText(c.x, c.z, 0.5, 'EMP РАЗРЯД!', '#00E5FF', 1.25);
+    this.spawnShockwave(c.x, c.z, isBufet ? '#F59E0B' : '#00E5FF', 1.25);
+    this.spawnShockwave(c.x, c.z, isBufet ? '#EF4444' : '#D946EF', 0.88);
+    this.spawnParticles(c.x, c.z, 0.25, isBufet ? '#FDE047' : '#00E5FF', 22, 1.5);
+    this.spawnText(c.x, c.z, 0.5, isBufet ? '🥃 ЗАЛП НАСТОЙКИ!' : 'EMP РАЗРЯД!', isBufet ? '#FDE047' : '#00E5FF', 1.25);
 
     for (const e of this.enemies) {
       if (e.hp <= 0) continue;

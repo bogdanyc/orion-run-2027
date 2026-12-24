@@ -1,23 +1,25 @@
-import { HQ_UPGRADES, SECTORS } from './config/sectors.js';
+import { HQ_UPGRADES, SECTORS, hasAlkobufetBonus } from './config/sectors.js?v=202710';
 import { getHeroById } from './config/heroes.js?v=202707';
-import { BRIDGE_DIALOGUES } from './config/dialogues.js?v=202707';
+import { BRIDGE_DIALOGUES } from './config/dialogues.js?v=202710';
 import { sound } from './audio/sound.js';
 import {
   getSquadStats,
   getUpgradeCost,
+  getVisibleSectors,
   isSectorUnlocked,
   loadSave,
   persistSave,
   pickNextUnclearedSector,
   resetSave,
-} from './state/storage.js';
+} from './state/storage.js?v=202710';
 import { RoadProjection } from './engine/projection.js';
-import { OrionGameEngine } from './engine/game.js?v=202709';
-import { OrionRenderer } from './render/renderer.js?v=202709';
-import { createClusterMapView } from './ui/mapView.js?v=202707';
+import { OrionGameEngine } from './engine/game.js?v=202710';
+import { OrionRenderer } from './render/renderer.js?v=202710';
+import { createClusterMapView } from './ui/mapView.js?v=202710';
 import { renderHeroSelectScreen } from './ui/heroSelectView.js?v=202708';
-import { renderIntroDialogue, showBridgeDialogueModal } from './ui/dialogueView.js?v=202707';
-import { renderEndingCutscene } from './ui/endingView.js?v=202707';
+import { renderIntroDialogue, showBridgeDialogueModal } from './ui/dialogueView.js?v=202710';
+import { renderAlkobufetCutscene } from './ui/alkobufetView.js?v=202710';
+import { renderEndingCutscene } from './ui/endingView.js?v=202710';
 import { getAssetUrl, preloadAllSprites } from './assets/sprites.js';
 
 preloadAllSprites();
@@ -114,6 +116,24 @@ function showEndingScreen(lastResult = null) {
   });
 }
 
+function showAlkobufetCutscene(sector) {
+  cleanupViews();
+  currentScreen = 'bufet_intro';
+  activeCutscene = renderAlkobufetCutscene({
+    container: appRoot,
+    save,
+    onStartBonus() {
+      startSectorRun(sector);
+    },
+    onToggleMute() {
+      save.muted = !save.muted;
+      sound.setMuted(save.muted);
+      persistSave(save);
+      return save.muted;
+    },
+  });
+}
+
 function showMapScreen(options = {}) {
   cleanupViews();
   currentScreen = 'map';
@@ -134,7 +154,11 @@ function showMapScreen(options = {}) {
       sound.playUiClick();
       const sector = SECTORS.find((s) => s.id === sectorId);
       if (!sector || !isSectorUnlocked(save, sector)) return;
-      startSectorRun(sector);
+      if (sector.id === 's_bufet') {
+        showAlkobufetCutscene(sector);
+      } else {
+        startSectorRun(sector);
+      }
     },
     onOpenCustomizer() {
       sound.init();
@@ -412,8 +436,9 @@ function showPauseModal(modal, sector) {
 }
 
 function showResultModal(modal, result) {
+  const visible = getVisibleSectors(save);
   const newlyUnlocked = result.victory
-    ? SECTORS.filter((s) => s.requires && s.requires.includes(result.sector.id) && isSectorUnlocked(save, s) && !save.cleared[s.id])
+    ? visible.filter((s) => s.id !== result.sector.id && isSectorUnlocked(save, s) && !save.cleared[s.id])
     : [];
 
   const starsHtml = result.victory
@@ -439,12 +464,13 @@ function showResultModal(modal, result) {
         <div class="modal-avatar"><img class="modal-avatar-img" src="${avatarUrl}" alt="${hero.name}" draggable="false" /></div>
         <div>
           <div class="modal-tag">${result.sector.code} ${result.sector.name}</div>
-          <h2>${result.victory ? 'МОСТ ПРОЙДЕН!' : 'ПОПРОБУЙ ЕЩЁ РАЗ'}</h2>
+          <h2>${result.victory ? (result.sector.id === 's_bufet' ? 'ПОДКРЕПИЛИСЬ!' : 'МОСТ ПРОЙДЕН!') : 'ПОПРОБУЙ ЕЩЁ РАЗ'}</h2>
         </div>
       </div>
 
       ${starsHtml}
       ${unlockNote}
+      ${result.victory && result.sector.id === 's_bufet' ? `<div class="ferrari-trophy-pill" style="border-color:#F59E0B;color:#FDE68A;background:rgba(245,158,11,0.14);">🥃 ХРАБРОСТЬ ИЗ ШАШЛЫЧНОЙ: +15% УРОНА И +3 ЩИТА!</div>` : ''}
       ${result.vipCaptured > 0 && hero.vip && hero.vip.name !== 'Ничего' ? `<div class="ferrari-trophy-pill">⭐ ${hero.vip.name} ПОЙМАН!</div>` : ''}
 
       <div class="result-stats">
@@ -528,8 +554,19 @@ window.addEventListener('resize', () => {
   }
 });
 
-// Start with Dima's New Year Intro Story on first visit, then Hero Selection, then Map!
-if (!save.introSeen) {
+// Optional direct preview shortcut (?bonus=1) to jump straight into Alkobufet Shashlychnaya cutscene + bonus run!
+const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+if (urlParams && urlParams.get('bonus') === '1') {
+  if (!hasAlkobufetBonus(save.heroId)) {
+    save.heroId = 'dima';
+  }
+  const bufetSector = SECTORS.find((s) => s.id === 's_bufet');
+  if (bufetSector) {
+    showAlkobufetCutscene(bufetSector);
+  } else {
+    showMapScreen();
+  }
+} else if (!save.introSeen) {
   showIntroScreen();
 } else {
   showMapScreen();

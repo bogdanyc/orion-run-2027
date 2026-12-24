@@ -1,5 +1,9 @@
-// 7-Bridge Sequential New Year Campaign with Neutral Cyber-Bosses
+// 7-Bridge Sequential New Year Campaign + Bonus Alkobufet Shashlychnaya Pit-Stop before Final Boss!
 // Clean titles, festive virtualization vibe, zero celebrity bosses!
+
+export function hasAlkobufetBonus(heroId) {
+  return heroId !== 'igor' && heroId !== 'katya';
+}
 
 export const SECTORS = [
   {
@@ -264,6 +268,52 @@ export const SECTORS = [
       { t: 24.8, type: 'gate_pair', left: { kind: 'mul', value: 2, lockedHits: 32 }, right: { kind: 'damage', value: 48, hitStep: 5 } },
       { t: 27.6, type: 'vip', lane: 0.0, hp: 295 },
       { t: 29.8, type: 'wave', enemy: 'tank', count: 5, lane: 'full', spread: 0.84 },
+    ],
+  },
+  {
+    id: 's_bufet',
+    code: 'БОНУС',
+    name: 'Алкобуфет Шашлычная',
+    subtitle: 'Подкрепление перед боссом',
+    zoneTag: 'СРЕТЕНКА, 36',
+    accent: '#F59E0B',
+    accent2: '#EF4444',
+    isBonus: true,
+    requires: ['s6'],
+    difficulty: 3,
+    duration: 24,
+    rewardBase: 650,
+    levelTheme: 'alkobufet',
+    snowfall: false,
+    boss: {
+      name: 'ЦАРЬ-МАНГАЛ',
+      sprite: 'boss_bufet_samovar',
+      hp: 1550,
+      speed: 1.48,
+      color: '#F59E0B',
+      coreColor: '#EF4444',
+      attackInterval: 2.4,
+      pattern: 'dual_artifacts',
+      size: 1.24,
+      spawnMinions: 4,
+      bombStyle: 'alkobufet',
+      bombLabels: ['ХРЕНОВУХА', 'КЛЮКВА', 'ШПРОТЫ', 'ШАШЛЫК', 'ОЛИВЬЕ', 'КУРАГА'],
+      taunts: ['ЕЩЁ ПО ОДНОЙ!', 'ПОДЛОЖИМ УГЛЕЙ!', 'ШПРОТЫ НА СТОЛ!', 'ЗА ХРАБРОСТЬ!'],
+    },
+    events: [
+      { t: 1.0, type: 'gate_pair', left: { kind: 'add', value: 2, hitStep: 2, chargeLabel: 'НАСТОЙКИ' }, right: { kind: 'add', value: 4, hitStep: 2, chargeLabel: 'ШАШЛЫК' } },
+      { t: 3.6, type: 'wave', enemy: 'bug', count: 8, lane: 'full', spread: 0.8 },
+      { t: 5.8, type: 'crate', lane: -0.52, hp: 10, reward: { kind: 'weapon', weapon: 'minigun' } },
+      { t: 6.0, type: 'barrel', lane: 0.52, hp: 4 },
+      { t: 7.4, type: 'wave', enemy: 'tank', count: 2, lane: 'center', spread: 0.6 },
+      { t: 10.2, type: 'gate_pair', left: { kind: 'fireRate', value: 38, hitStep: 3 }, right: { kind: 'shield', value: 8, hitStep: 4 } },
+      { t: 12.8, type: 'wave', enemy: 'swarm', count: 14, lane: 'full', spread: 0.88 },
+      { t: 15.2, type: 'crate', lane: 0.54, hp: 12, reward: { kind: 'weapon', weapon: 'rockets' } },
+      { t: 15.4, type: 'crate', lane: -0.54, hp: 10, reward: { kind: 'squad', amount: 10 } },
+      { t: 17.8, type: 'barrel', lane: 0.0, hp: 4 },
+      { t: 18.4, type: 'wave', enemy: 'tank', count: 3, lane: 'full', spread: 0.78 },
+      { t: 20.6, type: 'gate_pair', left: { kind: 'mul', value: 2, lockedHits: 14 }, right: { kind: 'damage', value: 45, hitStep: 4 } },
+      { t: 22.0, type: 'vip', lane: 0.0, hp: 150 },
     ],
   },
   {

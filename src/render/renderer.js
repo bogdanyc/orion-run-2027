@@ -51,10 +51,12 @@ export class OrionRenderer {
 
     const renderables = [];
 
+    const theme = game.sector.levelTheme || 'gateway';
+
     // Subtle low roadside neon beacons strictly OUTSIDE highway rails (no side text labels)
     for (const r of game.racks) {
       if (r.z > 0 && r.z <= Z_MAX) {
-        renderables.push({ z: r.z, fn: () => this._drawRoadsideBeacons(ctx, r) });
+        renderables.push({ z: r.z, fn: () => this._drawRoadsideBeacons(ctx, r, theme) });
       }
     }
 
@@ -65,17 +67,17 @@ export class OrionRenderer {
 
     // Gates
     for (const g of game.gates) {
-      renderables.push({ z: g.z, fn: () => this._drawGate(ctx, g, nowSec) });
+      renderables.push({ z: g.z, fn: () => this._drawGate(ctx, g, nowSec, theme) });
     }
 
-    // 3D Crates, EMP Barrels, and VIP Red Ferrari Supercar!
+    // 3D Crates, EMP Barrels / Nastoykas, and VIP Road Rewards!
     for (const c of game.crates) {
-      renderables.push({ z: c.z, fn: () => this._drawCrateBarrelOrFerrari(ctx, c, nowSec) });
+      renderables.push({ z: c.z, fn: () => this._drawCrateBarrelOrFerrari(ctx, c, nowSec, theme) });
     }
 
     // 3D Enemies
     for (const e of game.enemies) {
-      renderables.push({ z: e.z, fn: () => this._drawEnemy3D(ctx, e, nowSec) });
+      renderables.push({ z: e.z, fn: () => this._drawEnemy3D(ctx, e, nowSec, theme) });
     }
 
     // Shootable & dodgeable Boss Bombs / Thrown Artifacts!
@@ -160,62 +162,96 @@ export class OrionRenderer {
   }
 
   _drawCosmicSky(ctx, w, h, sector, nowSec) {
+    const isBufet = sector && sector.levelTheme === 'alkobufet';
     const horizonY = this.proj.horizonY;
     const hr = Math.max(0.12, Math.min(0.4, horizonY / Math.max(1, h)));
     const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-    skyGrad.addColorStop(0, '#020108');
-    skyGrad.addColorStop(Math.max(0.05, hr - 0.065), '#110428');
-    skyGrad.addColorStop(hr, '#370B68');
-    skyGrad.addColorStop(Math.min(0.95, hr + 0.065), '#140429');
-    skyGrad.addColorStop(1, '#04010C');
+    if (isBufet) {
+      skyGrad.addColorStop(0, '#120308');
+      skyGrad.addColorStop(Math.max(0.05, hr - 0.065), '#2C0A12');
+      skyGrad.addColorStop(hr, '#6A1C16');
+      skyGrad.addColorStop(Math.min(0.95, hr + 0.065), '#28090F');
+      skyGrad.addColorStop(1, '#0F0307');
+    } else {
+      skyGrad.addColorStop(0, '#020108');
+      skyGrad.addColorStop(Math.max(0.05, hr - 0.065), '#110428');
+      skyGrad.addColorStop(hr, '#370B68');
+      skyGrad.addColorStop(Math.min(0.95, hr + 0.065), '#140429');
+      skyGrad.addColorStop(1, '#04010C');
+    }
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, h);
 
     const nebL = ctx.createRadialGradient(w * 0.22, horizonY * 0.65, 10, w * 0.22, horizonY * 0.65, w * 0.42);
-    nebL.addColorStop(0, 'rgba(147, 51, 234, 0.28)');
+    nebL.addColorStop(0, isBufet ? 'rgba(245, 158, 11, 0.32)' : 'rgba(147, 51, 234, 0.28)');
     nebL.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = nebL;
     ctx.fillRect(0, 0, w, horizonY + 40);
 
     const nebR = ctx.createRadialGradient(w * 0.78, horizonY * 0.6, 10, w * 0.78, horizonY * 0.6, w * 0.38);
-    nebR.addColorStop(0, 'rgba(255, 46, 196, 0.24)');
+    nebR.addColorStop(0, isBufet ? 'rgba(239, 68, 68, 0.28)' : 'rgba(255, 46, 196, 0.24)');
     nebR.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = nebR;
     ctx.fillRect(0, 0, w, horizonY + 40);
 
     for (const s of this.stars) {
       const tw = 0.35 + 0.65 * Math.sin(nowSec * s.speed + s.phase);
-      ctx.fillStyle = `rgba(248, 250, 252, ${tw * 0.85})`;
+      ctx.fillStyle = isBufet ? `rgba(253, 224, 71, ${tw * 0.78})` : `rgba(248, 250, 252, ${tw * 0.85})`;
       ctx.beginPath();
-      ctx.arc(s.x * w, (s.y / 0.28) * horizonY * 0.96, s.r, 0, Math.PI * 2);
+      ctx.arc(s.x * w, (s.y / 0.28) * horizonY * 0.96, isBufet ? s.r * 1.25 : s.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Orion Constellation in deep cosmic sky
-    const orionScaleY = (horizonY * 0.86) / (0.24 * Math.max(1, h));
-    ctx.save();
-    ctx.strokeStyle = 'rgba(232, 121, 249, 0.22)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (const [a, b] of THEME.orionEdges) {
-      const sa = THEME.orionStars[a];
-      const sb = THEME.orionStars[b];
-      ctx.moveTo(sa.x * w, sa.y * h * orionScaleY);
-      ctx.lineTo(sb.x * w, sb.y * h * orionScaleY);
-    }
-    ctx.stroke();
-
-    for (let i = 0; i < THEME.orionStars.length; i++) {
-      const st = THEME.orionStars[i];
-      ctx.fillStyle = st.color;
-      ctx.globalAlpha = 0.85;
+    // Orion Constellation (or warm glowing tavern chandelier festoon lights in Alkobufet!)
+    if (isBufet) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.32)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(st.x * w, st.y * h * orionScaleY, st.r * 0.8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
+      ctx.moveTo(0, horizonY * 0.22);
+      ctx.quadraticCurveTo(w * 0.25, horizonY * 0.56, w * 0.5, horizonY * 0.26);
+      ctx.quadraticCurveTo(w * 0.75, horizonY * 0.56, w, horizonY * 0.22);
+      ctx.stroke();
+      for (let i = 1; i <= 11; i++) {
+        const t = i / 12;
+        const bx = w * t;
+        const arch = Math.sin(t * Math.PI * 2);
+        const by = horizonY * (0.24 + Math.abs(arch) * 0.24);
+        const glow = 0.65 + 0.35 * Math.sin(nowSec * 3.5 + i);
+        ctx.fillStyle = i % 3 === 0 ? `rgba(255, 110, 150, ${glow})` : `rgba(253, 224, 71, ${glow})`;
+        ctx.shadowColor = '#F59E0B';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else {
+      const orionScaleY = (horizonY * 0.86) / (0.24 * Math.max(1, h));
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232, 121, 249, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const [a, b] of THEME.orionEdges) {
+        const sa = THEME.orionStars[a];
+        const sb = THEME.orionStars[b];
+        ctx.moveTo(sa.x * w, sa.y * h * orionScaleY);
+        ctx.lineTo(sb.x * w, sb.y * h * orionScaleY);
+      }
+      ctx.stroke();
 
-    // Infinite Synthwave Perspective Grid Floor across entire screen width
+      for (let i = 0; i < THEME.orionStars.length; i++) {
+        const st = THEME.orionStars[i];
+        ctx.fillStyle = st.color;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(st.x * w, st.y * h * orionScaleY, st.r * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Infinite Perspective Floor Grid across entire screen width (warm retro tiles in Alkobufet!)
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, horizonY, w, h - horizonY);
@@ -223,7 +259,7 @@ export class OrionRenderer {
 
     const vpX = this.proj.centerX - this.proj.camOffsetX * 32;
     const cols = 16;
-    ctx.strokeStyle = 'rgba(217, 70, 239, 0.32)';
+    ctx.strokeStyle = isBufet ? 'rgba(245, 158, 11, 0.26)' : 'rgba(217, 70, 239, 0.32)';
     ctx.lineWidth = 1.05;
     for (let i = -cols; i <= cols; i++) {
       ctx.beginPath();
@@ -237,7 +273,7 @@ export class OrionRenderer {
     for (let z = Z_MAX - gridOff; z >= -2; z -= spacing) {
       const p = this.proj.project(0, z);
       const alpha = Math.max(0.08, Math.min(0.42, (1 - z / Z_MAX) * 0.44));
-      ctx.strokeStyle = `rgba(255, 46, 196, ${alpha})`;
+      ctx.strokeStyle = isBufet ? `rgba(239, 68, 68, ${alpha})` : `rgba(255, 46, 196, ${alpha})`;
       ctx.lineWidth = Math.max(0.8, p.scale * 1.35);
       ctx.beginPath();
       ctx.moveTo(0, p.y);
@@ -246,17 +282,17 @@ export class OrionRenderer {
     }
     ctx.restore();
 
-    // Horizon Ultraviolet/Pink Lens Flare
+    // Horizon Lens Flare
     ctx.save();
     const flare = ctx.createLinearGradient(0, horizonY - 22, 0, horizonY + 22);
-    flare.addColorStop(0, 'rgba(217, 70, 239, 0)');
-    flare.addColorStop(0.5, 'rgba(255, 46, 196, 0.72)');
-    flare.addColorStop(1, 'rgba(147, 51, 234, 0)');
+    flare.addColorStop(0, isBufet ? 'rgba(245, 158, 11, 0)' : 'rgba(217, 70, 239, 0)');
+    flare.addColorStop(0.5, isBufet ? 'rgba(245, 158, 11, 0.72)' : 'rgba(255, 46, 196, 0.72)');
+    flare.addColorStop(1, isBufet ? 'rgba(185, 28, 28, 0)' : 'rgba(147, 51, 234, 0)');
     ctx.fillStyle = flare;
     ctx.fillRect(0, horizonY - 22, w, 44);
 
-    ctx.strokeStyle = '#FAE8FF';
-    ctx.shadowColor = '#FF2EC4';
+    ctx.strokeStyle = isBufet ? '#FEF3C7' : '#FAE8FF';
+    ctx.shadowColor = isBufet ? '#F59E0B' : '#FF2EC4';
     ctx.shadowBlur = 18;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -267,6 +303,7 @@ export class OrionRenderer {
   }
 
   _drawRoad(ctx, w, h, game) {
+    const isBufet = game.sector && game.sector.levelTheme === 'alkobufet';
     const pFL = this.proj.project(-1.06, Z_MAX);
     const pFR = this.proj.project(1.06, Z_MAX);
     const pNL = this.proj.project(-1.06, -6);
@@ -281,45 +318,107 @@ export class OrionRenderer {
     ctx.closePath();
 
     const roadGrad = ctx.createLinearGradient(0, pFL.y, 0, h);
-    roadGrad.addColorStop(0, '#220944');
-    roadGrad.addColorStop(0.28, '#120624');
-    roadGrad.addColorStop(1, '#080314');
+    if (isBufet) {
+      // Vintage Soviet Crimson-Burgundy Ornamental Carpet Runner!
+      roadGrad.addColorStop(0, '#5A111D');
+      roadGrad.addColorStop(0.32, '#3C0A14');
+      roadGrad.addColorStop(1, '#21050B');
+    } else {
+      roadGrad.addColorStop(0, '#220944');
+      roadGrad.addColorStop(0.28, '#120624');
+      roadGrad.addColorStop(1, '#080314');
+    }
     ctx.fillStyle = roadGrad;
     ctx.fill();
 
     ctx.clip();
 
-    // Glossy pink/cyan reflective floor sheen
-    const reflL = ctx.createLinearGradient(pNL.x, 0, pNR.x, 0);
-    reflL.addColorStop(0, 'rgba(255, 46, 196, 0.28)');
-    reflL.addColorStop(0.22, 'rgba(217, 70, 239, 0.14)');
-    reflL.addColorStop(0.5, 'rgba(56, 232, 255, 0.17)');
-    reflL.addColorStop(0.78, 'rgba(217, 70, 239, 0.14)');
-    reflL.addColorStop(1, 'rgba(255, 46, 196, 0.28)');
-    ctx.fillStyle = reflL;
-    ctx.fillRect(pNL.x, pFL.y, pNR.x - pNL.x, h - pFL.y);
+    if (isBufet) {
+      // Ornate gold border stripes along the vintage Soviet carpet runner!
+      const carpetSheen = ctx.createLinearGradient(pNL.x, 0, pNR.x, 0);
+      carpetSheen.addColorStop(0, 'rgba(245, 158, 11, 0.34)');
+      carpetSheen.addColorStop(0.12, 'rgba(239, 68, 68, 0.16)');
+      carpetSheen.addColorStop(0.5, 'rgba(253, 224, 71, 0.12)');
+      carpetSheen.addColorStop(0.88, 'rgba(239, 68, 68, 0.16)');
+      carpetSheen.addColorStop(1, 'rgba(245, 158, 11, 0.34)');
+      ctx.fillStyle = carpetSheen;
+      ctx.fillRect(pNL.x, pFL.y, pNR.x - pNL.x, h - pFL.y);
 
-    const spacing = 6.5;
-    const offset = game.roadScroll % spacing;
-    for (let z = Z_MAX - offset; z >= -4; z -= spacing) {
-      const a = this.proj.project(-1.05, z);
-      const b = this.proj.project(1.05, z);
-      const alpha = Math.max(0.08, Math.min(0.42, (1 - z / Z_MAX) * 0.46));
-      ctx.strokeStyle = `rgba(232, 121, 249, ${alpha})`;
-      ctx.lineWidth = Math.max(0.8, a.scale * 1.4);
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
+      for (const borderX of [-0.86, 0.86]) {
+        const bf = this.proj.project(borderX, Z_MAX);
+        const bn = this.proj.project(borderX, -6);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(bf.x, bf.y);
+        ctx.lineTo(bn.x, bn.y);
+        ctx.stroke();
+      }
 
-      const d1 = this.proj.project(0, z + 2.8);
-      const d2 = this.proj.project(0, z + 0.4);
-      ctx.strokeStyle = `rgba(56, 232, 255, ${alpha * 1.1})`;
-      ctx.lineWidth = Math.max(1.2, d1.scale * 2.8);
-      ctx.beginPath();
-      ctx.moveTo(d1.x, d1.y);
-      ctx.lineTo(d2.x, d2.y);
-      ctx.stroke();
+      // Scrolling ornamental Soviet carpet diamond medallions down the runner!
+      const spacing = 7.2;
+      const offset = game.roadScroll % spacing;
+      for (let z = Z_MAX - offset; z >= -4; z -= spacing) {
+        const a = this.proj.project(-1.05, z);
+        const b = this.proj.project(1.05, z);
+        const alpha = Math.max(0.08, Math.min(0.45, (1 - z / Z_MAX) * 0.48));
+        ctx.strokeStyle = `rgba(251, 191, 36, ${alpha * 0.75})`;
+        ctx.lineWidth = Math.max(0.9, a.scale * 1.5);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // Woven diamond motif in center of carpet
+        const top = this.proj.project(0, z + 3.2);
+        const bot = this.proj.project(0, z + 0.4);
+        const left = this.proj.project(-0.34, z + 1.8);
+        const right = this.proj.project(0.34, z + 1.8);
+        ctx.strokeStyle = `rgba(253, 224, 71, ${alpha * 0.9})`;
+        ctx.fillStyle = `rgba(185, 28, 28, ${alpha * 0.32})`;
+        ctx.lineWidth = Math.max(1, top.scale * 2.0);
+        ctx.beginPath();
+        ctx.moveTo(top.x, top.y);
+        ctx.lineTo(right.x, right.y);
+        ctx.lineTo(bot.x, bot.y);
+        ctx.lineTo(left.x, left.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else {
+      // Glossy pink/cyan reflective floor sheen
+      const reflL = ctx.createLinearGradient(pNL.x, 0, pNR.x, 0);
+      reflL.addColorStop(0, 'rgba(255, 46, 196, 0.28)');
+      reflL.addColorStop(0.22, 'rgba(217, 70, 239, 0.14)');
+      reflL.addColorStop(0.5, 'rgba(56, 232, 255, 0.17)');
+      reflL.addColorStop(0.78, 'rgba(217, 70, 239, 0.14)');
+      reflL.addColorStop(1, 'rgba(255, 46, 196, 0.28)');
+      ctx.fillStyle = reflL;
+      ctx.fillRect(pNL.x, pFL.y, pNR.x - pNL.x, h - pFL.y);
+
+      const spacing = 6.5;
+      const offset = game.roadScroll % spacing;
+      for (let z = Z_MAX - offset; z >= -4; z -= spacing) {
+        const a = this.proj.project(-1.05, z);
+        const b = this.proj.project(1.05, z);
+        const alpha = Math.max(0.08, Math.min(0.42, (1 - z / Z_MAX) * 0.46));
+        ctx.strokeStyle = `rgba(232, 121, 249, ${alpha})`;
+        ctx.lineWidth = Math.max(0.8, a.scale * 1.4);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        const d1 = this.proj.project(0, z + 2.8);
+        const d2 = this.proj.project(0, z + 0.4);
+        ctx.strokeStyle = `rgba(56, 232, 255, ${alpha * 1.1})`;
+        ctx.lineWidth = Math.max(1.2, d1.scale * 2.8);
+        ctx.beginPath();
+        ctx.moveTo(d1.x, d1.y);
+        ctx.lineTo(d2.x, d2.y);
+        ctx.stroke();
+      }
     }
     ctx.restore();
 
@@ -327,15 +426,15 @@ export class OrionRenderer {
       const f = this.proj.project(side * 1.06, Z_MAX);
       const n = this.proj.project(side * 1.06, -6);
       ctx.save();
-      ctx.strokeStyle = '#FF2EC4';
-      ctx.shadowColor = '#FF2EC4';
+      ctx.strokeStyle = isBufet ? '#F59E0B' : '#FF2EC4';
+      ctx.shadowColor = isBufet ? '#EF4444' : '#FF2EC4';
       ctx.shadowBlur = 14;
       ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.moveTo(f.x, f.y);
       ctx.lineTo(n.x, n.y);
       ctx.stroke();
-      ctx.strokeStyle = '#FFF5FB';
+      ctx.strokeStyle = isBufet ? '#FEF3C7' : '#FFF5FB';
       ctx.shadowBlur = 0;
       ctx.lineWidth = 1.1;
       ctx.beginPath();
@@ -348,11 +447,12 @@ export class OrionRenderer {
     drawRail(1);
   }
 
-  _drawRoadsideBeacons(ctx, rack) {
+  _drawRoadsideBeacons(ctx, rack, theme = 'gateway') {
+    const isBufet = theme === 'alkobufet';
     const alpha = Math.min(0.85, Math.max(0.08, (1 - rack.z / Z_MAX) * 0.95));
     if (alpha <= 0.05) return;
     const isAlt = Math.floor(rack.seed) % 2 === 0;
-    const col = isAlt ? '#FF2EC4' : '#38E8FF';
+    const col = isBufet ? (isAlt ? '#F59E0B' : '#EF4444') : (isAlt ? '#FF2EC4' : '#38E8FF');
 
     for (const side of [-1, 1]) {
       const base = this.proj.project(side * 1.24, rack.z, 0);
@@ -364,7 +464,7 @@ export class OrionRenderer {
 
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = '#180B33';
+      ctx.fillStyle = isBufet ? '#2A0B0E' : '#180B33';
       ctx.fillRect(base.x - pw * 0.5, top.y, pw, ph);
       ctx.fillStyle = col;
       ctx.shadowColor = col;
@@ -374,7 +474,7 @@ export class OrionRenderer {
     }
   }
 
-  _drawGate(ctx, g, nowSec) {
+  _drawGate(ctx, g, nowSec, theme = 'gateway') {
     const gateY = this.proj.isPortrait ? 0.86 : 0.72;
     const leftP = this.proj.project(g.x - g.halfW + 0.03, g.z, 0);
     const rightP = this.proj.project(g.x + g.halfW - 0.03, g.z, 0);
@@ -457,24 +557,25 @@ export class OrionRenderer {
       ctx.fillRect(topL.x + 5 * s, leftP.y - 5 * s, (gw - 10 * s) * pct, Math.max(2, 3.2 * s));
     }
 
+    const isBufet = theme === 'alkobufet';
     const cx = (topL.x + topR.x) * 0.5;
     let bigText = '';
     let headText = '';
     if (g.kind === 'add') {
       bigText = g.value >= 0 ? `+${g.value}` : `${g.value}`;
-      headText = g.chargeLabel || (g.value >= 0 ? 'НОДЫ' : 'СТРЕЛЯЙ!');
+      headText = g.chargeLabel || (g.value >= 0 ? (isBufet ? 'НАСТОЙКИ' : 'НОДЫ') : 'СТРЕЛЯЙ!');
     } else if (g.kind === 'mul') {
       bigText = `×${g.value}`;
-      headText = g.lockedHits > 0 ? `🔒 ${Math.ceil(g.lockedHits)}` : 'СКЕЙЛ';
+      headText = g.lockedHits > 0 ? `🔒 ${Math.ceil(g.lockedHits)}` : isBufet ? '6 ШОТОВ' : 'СКЕЙЛ';
     } else if (g.kind === 'fireRate') {
       bigText = `+${g.value}%`;
-      headText = 'ТЕМП';
+      headText = isBufet ? 'ХРЕНОВУХА' : 'ТЕМП';
     } else if (g.kind === 'damage') {
       bigText = `+${g.value}%`;
-      headText = 'УРОН';
+      headText = isBufet ? 'ШАШЛЫК' : 'УРОН';
     } else if (g.kind === 'shield') {
       bigText = `+${g.value}`;
-      headText = 'ЩИТ';
+      headText = isBufet ? 'ЗАКУСКА' : 'ЩИТ';
     }
 
     ctx.textAlign = 'center';
@@ -497,12 +598,13 @@ export class OrionRenderer {
     ctx.restore();
   }
 
-  _drawCrateBarrelOrFerrari(ctx, c, nowSec) {
+  _drawCrateBarrelOrFerrari(ctx, c, nowSec, theme = 'gateway') {
     if (c.kind === 'vip' || c.kind === 'ferrari') {
       this._drawVipCrate3D(ctx, c, nowSec);
       return;
     }
 
+    const isBufet = theme === 'alkobufet';
     const base = this.proj.project(c.x, c.z, 0);
     const s = base.scale;
     const u = s * this.proj.entityBoost;
@@ -519,8 +621,8 @@ export class OrionRenderer {
     ctx.fill();
 
     if (c.kind === 'barrel') {
-      const barrelImg = getSprite('barrel_emp');
-      const drawH = Math.max(26, Math.min(108 * u, roadW * 0.48));
+      const barrelImg = getSprite(isBufet ? 'barrel_bufet_nastoyka' : 'barrel_emp');
+      const drawH = Math.max(26, Math.min((isBufet ? 116 : 108) * u, roadW * 0.48));
       const drawW = barrelImg ? drawH * (barrelImg.naturalWidth / barrelImg.naturalHeight) : drawH * 0.65;
       if (barrelImg) {
         if (c.flash > 0.25) ctx.filter = 'brightness(1.75)';
@@ -540,24 +642,25 @@ export class OrionRenderer {
 
       if (s > 0.24) {
         const tagFont = Math.max(10, Math.round(13 * u));
-        ctx.font = `800 ${tagFont}px "JetBrains Mono", system-ui, sans-serif`;
+        ctx.font = `800 ${tagFont}px "Rubik", system-ui, sans-serif`;
         ctx.strokeStyle = 'rgba(4, 2, 12, 0.9)';
         ctx.lineWidth = 3;
-        ctx.strokeText('⚡ EMP', cx, cy - drawH - 11 * u - bounce);
-        ctx.fillStyle = '#38E8FF';
-        ctx.fillText('⚡ EMP', cx, cy - drawH - 11 * u - bounce);
+        const barrelTag = isBufet ? '🥃 НАСТОЙКА' : '⚡ EMP';
+        ctx.strokeText(barrelTag, cx, cy - drawH - 11 * u - bounce);
+        ctx.fillStyle = isBufet ? '#FDE047' : '#38E8FF';
+        ctx.fillText(barrelTag, cx, cy - drawH - 11 * u - bounce);
       }
       ctx.restore();
       return;
     }
 
-    // 3D Titanium Cyber Loot Crate!
+    // 3D Titanium Cyber Loot Crate (or Sizzling Shashlik & Sprat Tray in Alkobufet!)
     const isWeapon = c.reward.kind === 'weapon';
     const wDef = isWeapon ? WEAPONS[c.reward.weapon] : null;
-    const accent = isWeapon ? wDef.color : '#38E8FF';
+    const accent = isBufet ? '#F59E0B' : isWeapon ? wDef.color : '#38E8FF';
 
-    const crateImg = getSprite('crate_container');
-    const drawW = Math.max(32, Math.min(132 * u, roadW * 0.46));
+    const crateImg = getSprite(isBufet ? 'crate_bufet_shashlik' : 'crate_container');
+    const drawW = Math.max(32, Math.min((isBufet ? 148 : 132) * u, roadW * 0.5));
     const drawH = crateImg ? drawW * (crateImg.naturalHeight / crateImg.naturalWidth) : drawW * 0.78;
     if (crateImg) {
       if (c.flash > 0.25) ctx.filter = 'brightness(1.75)';
@@ -586,9 +689,15 @@ export class OrionRenderer {
     // Floating holographic weapon/squad label above crate (auto-sized for mobile legibility >= 11px!)
     if (s > 0.22) {
       const floatY = cy - drawH - (15 + Math.sin(nowSec * 5 + c.x * 4) * 3) * u - bounce;
-      const badgeLabel = isWeapon ? `⚡ ${wDef.shortTag}` : `+${c.reward.amount} НОДОВ`;
+      const badgeLabel = isBufet
+        ? isWeapon
+          ? `🍢 ${wDef.shortTag}`
+          : `🍢 +${c.reward.amount} ШАШЛЫК`
+        : isWeapon
+          ? `⚡ ${wDef.shortTag}`
+          : `+${c.reward.amount} НОДОВ`;
       const badgeFont = Math.max(11, Math.round(13.5 * u));
-      ctx.font = `800 ${badgeFont}px "JetBrains Mono", "Rubik", system-ui, sans-serif`;
+      ctx.font = `800 ${badgeFont}px "Rubik", system-ui, sans-serif`;
       const tw = ctx.measureText(badgeLabel).width;
       const badgeW = Math.max(58, tw + 16);
       const badgeH = Math.max(20, badgeFont + 10);
@@ -867,8 +976,9 @@ export class OrionRenderer {
     ctx.restore();
   }
 
-  // REAL 3D ENEMY SPRITES (Spider Bug & Legacy Server Tank Mech!)
-  _drawEnemy3D(ctx, e, nowSec) {
+  // REAL 3D ENEMY SPRITES (Spider Bug & Tank Mech, or Soviet Pickle & Retro Scales Mech in Alkobufet!)
+  _drawEnemy3D(ctx, e, nowSec, theme = 'gateway') {
+    const isBufet = theme === 'alkobufet';
     const base = this.proj.project(e.x, e.z, 0);
     const isHeavy = e.type === 'tank' || e.type === 'brute';
     const visSize = isHeavy ? e.size : Math.max(0.88, e.size);
@@ -886,8 +996,15 @@ export class OrionRenderer {
     ctx.ellipse(cx, cy + 2 * u, 30 * u, Math.max(3, 8.5 * u), 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const img = getSprite(isHeavy ? 'enemy_tank' : 'enemy_bug');
-    const drawH = (isHeavy ? 88 : 74) * u;
+    const spriteKey = isBufet
+      ? isHeavy
+        ? 'enemy_bufet_scales'
+        : 'enemy_bufet_pickles'
+      : isHeavy
+        ? 'enemy_tank'
+        : 'enemy_bug';
+    const img = getSprite(spriteKey);
+    const drawH = (isHeavy ? (isBufet ? 94 : 88) : (isBufet ? 78 : 74)) * u;
     const drawW = img ? drawH * (img.naturalWidth / img.naturalHeight) : drawH;
 
     if (img) {

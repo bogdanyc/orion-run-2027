@@ -24,19 +24,25 @@ export const ASSET_KEYS = [
   // Enemies & Neutral Cyber-Bosses + Final ChatGPT Boss
   'enemy_bug',
   'enemy_tank',
+  'enemy_bufet_pickles',
+  'enemy_bufet_scales',
   'boss_mech',
   'boss_grinch_hv',
   'boss_kraken_nova',
   'boss_blocker',
   'boss_frost_golem',
   'boss_alert_titan',
+  'boss_bufet_samovar',
   'boss_chatgpt',
   // World Props & Backdrops
   'crate_container',
+  'crate_bufet_shashlik',
   'barrel_emp',
+  'barrel_bufet_nastoyka',
   'island_platform',
   'bg_chamber',
   'bg_newyear_hall',
+  'bg_alkobufet',
 ];
 
 const imageCache = new Map();

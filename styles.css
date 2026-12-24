@@ -2087,6 +2087,22 @@ button {
   backdrop-filter: blur(8px);
 }
 
+.bufet-badge {
+  background: rgba(34, 10, 12, 0.84);
+  border-color: rgba(245, 158, 11, 0.58);
+}
+
+.bufet-vignette {
+  background:
+    linear-gradient(180deg, rgba(24, 6, 8, 0.48) 0%, rgba(24, 6, 8, 0.04) 24%, rgba(24, 6, 8, 0.14) 68%, rgba(16, 4, 6, 0.88) 100%);
+}
+
+.bufet-vn-box {
+  border-color: rgba(245, 158, 11, 0.58);
+  background: rgba(24, 7, 10, 0.94);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 32px rgba(245, 158, 11, 0.22);
+}
+
 .ny-skip-btn {
   flex-shrink: 0;
   white-space: nowrap;
@@ -2422,6 +2438,13 @@ button {
   .ending-hall-stage .ny-actor.is-row-back { bottom: 15%; }
   .ending-hall-stage .ny-actor.is-row-front { bottom: 3%; }
   .ending-hall-stage .ny-actor.is-leader { left: 50%; bottom: 1%; }
+
+  .bufet-hall-stage .ny-actor[data-actor="valeria"] { left: 13%; bottom: 15%; }
+  .bufet-hall-stage .ny-actor[data-actor="alena"] { left: 32%; bottom: 16%; }
+  .bufet-hall-stage .ny-actor[data-actor="vasilisa"] { left: 52%; bottom: 15%; }
+  .bufet-hall-stage .ny-actor[data-actor="katyaz"] { left: 22%; bottom: 2%; }
+  .bufet-hall-stage .ny-actor[data-actor="natasha"] { left: 43%; bottom: 2%; }
+  .bufet-hall-stage .ny-actor.is-leader { left: 82%; bottom: 1%; }
 
   .ny-vn-box {
     grid-template-columns: 64px 1fr;

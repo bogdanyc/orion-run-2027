@@ -19,6 +19,7 @@ const FILES_IN_ORDER = [
   'src/engine/game.js',
   'src/render/renderer.js',
   'src/ui/dialogueView.js',
+  'src/ui/alkobufetView.js',
   'src/ui/heroSelectView.js',
   'src/ui/endingView.js',
   'src/ui/mapView.js',

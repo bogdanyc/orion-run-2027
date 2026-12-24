@@ -1,4 +1,4 @@
-import { HQ_UPGRADES, SECTORS } from '../config/sectors.js';
+import { HQ_UPGRADES, SECTORS, hasAlkobufetBonus } from '../config/sectors.js?v=202710';
 import { getHeroById } from '../config/heroes.js?v=202707';
 import { getAssetUrl, getSprite } from '../assets/sprites.js';
 import {
@@ -6,13 +6,14 @@ import {
   getSquadStats,
   getTotalStars,
   getUpgradeCost,
+  getVisibleSectors,
   isSectorUnlocked,
-} from '../state/storage.js';
+} from '../state/storage.js?v=202710';
 
-// Winding serpentine 7-stage sequential path (Desktop Landscape: scenic S-curve, zero skippable steps!)
+// Winding serpentine paths (7-stage for Igor & Katya P; 8-stage with Alkobufet Shashlychnaya pit-stop before s7 for the rest!)
 const LAND_W = 1080;
 const LAND_H = 560;
-const LAND_POS = {
+const LAND_POS_7 = {
   s1: { x: 112, y: 405, rx: 74, ry: 37 },
   s2: { x: 245, y: 205, rx: 74, ry: 37 },
   s3: { x: 412, y: 398, rx: 74, ry: 37 },
@@ -21,11 +22,20 @@ const LAND_POS = {
   s6: { x: 850, y: 210, rx: 78, ry: 39 },
   s7: { x: 978, y: 355, rx: 88, ry: 44 },
 };
+const LAND_POS_8 = {
+  s1: { x: 96, y: 405, rx: 70, ry: 35 },
+  s2: { x: 216, y: 205, rx: 70, ry: 35 },
+  s3: { x: 356, y: 400, rx: 70, ry: 35 },
+  s4: { x: 488, y: 188, rx: 72, ry: 36 },
+  s5: { x: 616, y: 404, rx: 72, ry: 36 },
+  s6: { x: 742, y: 200, rx: 74, ry: 37 },
+  s_bufet: { x: 856, y: 396, rx: 76, ry: 38 },
+  s7: { x: 984, y: 214, rx: 84, ry: 42 },
+};
 
-// Winding serpentine 7-stage vertical path (Mobile Portrait 9:16: generous spacing so labels never overlap hero!)
 const PORT_W = 420;
 const PORT_H = 770;
-const PORT_POS = {
+const PORT_POS_7 = {
   s1: { x: 118, y: 678, rx: 84, ry: 39 },
   s2: { x: 306, y: 576, rx: 84, ry: 39 },
   s3: { x: 114, y: 466, rx: 84, ry: 39 },
@@ -34,9 +44,18 @@ const PORT_POS = {
   s6: { x: 310, y: 190, rx: 85, ry: 40 },
   s7: { x: 194, y: 96, rx: 95, ry: 44 },
 };
+const PORT_POS_8 = {
+  s1: { x: 118, y: 686, rx: 80, ry: 37 },
+  s2: { x: 306, y: 600, rx: 80, ry: 37 },
+  s3: { x: 114, y: 514, rx: 80, ry: 37 },
+  s4: { x: 308, y: 430, rx: 80, ry: 37 },
+  s5: { x: 114, y: 344, rx: 80, ry: 37 },
+  s6: { x: 308, y: 260, rx: 80, ry: 37 },
+  s_bufet: { x: 114, y: 178, rx: 82, ry: 38 },
+  s7: { x: 266, y: 92, rx: 90, ry: 42 },
+};
 
-// Strict sequential trail — must cross EVERY bridge & beat EVERY boss to reach ChatGPT!
-const MAIN_EDGES = [
+const EDGES_7 = [
   ['s1', 's2'],
   ['s2', 's3'],
   ['s3', 's4'],
@@ -44,6 +63,19 @@ const MAIN_EDGES = [
   ['s5', 's6'],
   ['s6', 's7'],
 ];
+const EDGES_8 = [
+  ['s1', 's2'],
+  ['s2', 's3'],
+  ['s3', 's4'],
+  ['s4', 's5'],
+  ['s5', 's6'],
+  ['s6', 's_bufet'],
+  ['s_bufet', 's7'],
+];
+
+function getActiveEdges(save) {
+  return hasAlkobufetBonus(save && save.heroId) ? EDGES_8 : EDGES_7;
+}
 
 function getBridgeCurve(a, b, idx, portrait) {
   const mx = (a.x + b.x) * 0.5;
@@ -65,11 +97,13 @@ function evalQuadBezier(a, c, b, t) {
 
 function findSectorPath(fromId, toId, save) {
   if (fromId === toId) return [fromId];
+  const visible = getVisibleSectors(save);
+  const edges = getActiveEdges(save);
   const adj = {};
-  for (const s of SECTORS) adj[s.id] = [];
-  for (const [a, b] of MAIN_EDGES) {
-    const secA = SECTORS.find((s) => s.id === a);
-    const secB = SECTORS.find((s) => s.id === b);
+  for (const s of visible) adj[s.id] = [];
+  for (const [a, b] of edges) {
+    const secA = visible.find((s) => s.id === a);
+    const secB = visible.find((s) => s.id === b);
     if (!secA || !secB) continue;
     if (isSectorUnlocked(save, secA) && isSectorUnlocked(save, secB)) {
       adj[a].push(b);
@@ -125,7 +159,25 @@ export function createClusterMapView({
   let resetTimer = null;
   let celebrateAge = celebrateSectorId ? 0 : 99;
 
-  if (celebrateSectorId && LAND_POS[celebrateSectorId]) {
+  const visibleSectors = getVisibleSectors(save);
+  const allowBufet = hasAlkobufetBonus(save && save.heroId);
+  const activeEdges = getActiveEdges(save);
+  const activeLandPos = allowBufet ? LAND_POS_8 : LAND_POS_7;
+  const activePortPos = allowBufet ? PORT_POS_8 : PORT_POS_7;
+
+  // Keep hero safely on a visible sector if player switches to Igor/Katya P while parked on s_bufet
+  if (!activeLandPos[heroMapState.sectorId]) {
+    heroMapState.sectorId = 's6';
+    heroMapState.fromId = 's6';
+    heroMapState.toId = 's6';
+    heroMapState.legT = 1;
+    heroMapState.queue = [];
+  }
+  if (!activeLandPos[save.selectedSector]) {
+    save.selectedSector = allowBufet ? 's_bufet' : 's7';
+  }
+
+  if (celebrateSectorId && activeLandPos[celebrateSectorId]) {
     heroMapState.sectorId = celebrateSectorId;
     heroMapState.fromId = celebrateSectorId;
     heroMapState.toId = celebrateSectorId;
@@ -133,7 +185,7 @@ export function createClusterMapView({
     heroMapState.queue = [];
     heroMapState.hop = 1.0;
     // Automatically walk hero to the next unlocked path right after celebration beat!
-    if (autoWalkToSectorId && autoWalkToSectorId !== celebrateSectorId && LAND_POS[autoWalkToSectorId]) {
+    if (autoWalkToSectorId && autoWalkToSectorId !== celebrateSectorId && activeLandPos[autoWalkToSectorId]) {
       const pathIds = findSectorPath(celebrateSectorId, autoWalkToSectorId, save);
       heroMapState.queue = pathIds.slice(1);
       if (heroMapState.queue.length > 0) {
@@ -189,12 +241,12 @@ export function createClusterMapView({
   }
 
   function buildChrome() {
-    const selected = SECTORS.find((s) => s.id === save.selectedSector) || SECTORS[0];
+    const selected = visibleSectors.find((s) => s.id === save.selectedSector) || visibleSectors[0];
     const unlocked = isSectorUnlocked(save, selected);
     const bestStars = save.cleared[selected.id] || 0;
     const stats = getSquadStats(save);
     const totalStars = getTotalStars(save);
-    const maxStars = getMaxStars();
+    const maxStars = getMaxStars(save);
     const canBuy = hasAffordableUpgrade();
     const hero = getHeroById(save.heroId);
     const avatarUrl = getAssetUrl(hero.avatarSprite);
@@ -334,7 +386,7 @@ export function createClusterMapView({
     const portrait = isPortrait();
     const worldW = portrait ? PORT_W : LAND_W;
     const worldH = portrait ? PORT_H : LAND_H;
-    const posMap = portrait ? PORT_POS : LAND_POS;
+    const posMap = portrait ? activePortPos : activeLandPos;
     const padTop = portrait ? 64 : 62;
     const padBot = portrait ? 102 : 92;
     const padX = portrait ? 6 : 22;
@@ -356,8 +408,9 @@ export function createClusterMapView({
 
   function hitTestSector(wx, wy) {
     const { posMap } = getLayout();
-    for (const sec of SECTORS) {
+    for (const sec of visibleSectors) {
       const p = posMap[sec.id];
+      if (!p) continue;
       const dx = (wx - p.x) / (p.rx * 1.15);
       const dy = (wy - p.y) / (p.ry * 1.65);
       if (dx * dx + dy * dy <= 1.0) return sec;
@@ -408,7 +461,7 @@ export function createClusterMapView({
   });
 
   function updateBottomBar() {
-    const selected = SECTORS.find((s) => s.id === save.selectedSector) || SECTORS[0];
+    const selected = visibleSectors.find((s) => s.id === save.selectedSector) || visibleSectors[0];
     const unlocked = isSectorUnlocked(save, selected);
     const bestStars = save.cleared[selected.id] || 0;
     const stats = getSquadStats(save);
@@ -527,7 +580,7 @@ export function createClusterMapView({
     drawBridges(posMap, portrait, nowSec);
 
     // 4. Floating 3D Chrome Islands sorted back-to-front by Y
-    const sortedSectors = [...SECTORS].sort((a, b) => posMap[a.id].y - posMap[b.id].y);
+    const sortedSectors = [...visibleSectors].sort((a, b) => posMap[a.id].y - posMap[b.id].y);
     for (const sec of sortedSectors) {
       drawIsland(sec, posMap[sec.id], nowSec);
     }
@@ -570,13 +623,13 @@ export function createClusterMapView({
     let hx = pa.x;
     let hy = pa.y;
     if (heroMapState.fromId !== heroMapState.toId) {
-      const edgeIdx = MAIN_EDGES.findIndex(
+      const edgeIdx = activeEdges.findIndex(
         ([u, v]) => (u === heroMapState.fromId && v === heroMapState.toId) || (v === heroMapState.fromId && u === heroMapState.toId)
       );
       if (edgeIdx >= 0) {
-        const isRev = MAIN_EDGES[edgeIdx][0] !== heroMapState.fromId;
-        const aNode = posMap[MAIN_EDGES[edgeIdx][0]];
-        const bNode = posMap[MAIN_EDGES[edgeIdx][1]];
+        const isRev = activeEdges[edgeIdx][0] !== heroMapState.fromId;
+        const aNode = posMap[activeEdges[edgeIdx][0]];
+        const bNode = posMap[activeEdges[edgeIdx][1]];
         const ctrl = getBridgeCurve(aNode, bNode, edgeIdx, portrait);
         const pt = evalQuadBezier(aNode, ctrl, bNode, isRev ? 1 - heroMapState.legT : heroMapState.legT);
         hx = pt.x;
@@ -626,13 +679,14 @@ export function createClusterMapView({
   }
 
   function drawBridges(posMap, portrait, nowSec) {
-    MAIN_EDGES.forEach(([aId, bId], idx) => {
+    activeEdges.forEach(([aId, bId], idx) => {
       const a = posMap[aId];
       const b = posMap[bId];
+      if (!a || !b) return;
       const ctrl = getBridgeCurve(a, b, idx, portrait);
       const aCleared = Boolean(save.cleared[aId]);
       const bCleared = Boolean(save.cleared[bId]);
-      const secB = SECTORS.find((s) => s.id === bId);
+      const secB = visibleSectors.find((s) => s.id === bId);
       const active = aCleared || isSectorUnlocked(save, secB);
 
       ctx.save();
@@ -848,15 +902,21 @@ export function createClusterMapView({
     const ly = p.y + p.ry + (portrait ? 24 : 40);
 
     ctx.save();
-    const labelText = unlocked ? sec.name : 'ЗАКРЫТО';
+    const labelText = unlocked
+      ? sec.isBonus
+        ? '🥃 Шашлычная'
+        : sec.name
+      : sec.isBonus
+        ? '🥃 БОНУС'
+        : 'ЗАКРЫТО';
     ctx.font = `800 ${portrait ? 15.5 : 13.5}px "Rubik", system-ui, sans-serif`;
     const textW = ctx.measureText(labelText).width;
     const pillW = Math.max(portrait ? 110 : 96, textW + (portrait ? 26 : 24));
     const pillH = portrait ? 29 : 26;
 
-    ctx.fillStyle = isSelected ? 'rgba(20, 8, 46, 0.96)' : 'rgba(7, 3, 18, 0.9)';
-    ctx.strokeStyle = isSelected ? '#FF2EC4' : 'rgba(226, 214, 255, 0.28)';
-    ctx.lineWidth = isSelected ? 2.2 : 1.2;
+    ctx.fillStyle = isSelected ? 'rgba(20, 8, 46, 0.96)' : sec.isBonus ? 'rgba(42, 14, 14, 0.94)' : 'rgba(7, 3, 18, 0.9)';
+    ctx.strokeStyle = isSelected ? '#FF2EC4' : sec.isBonus ? '#F59E0B' : 'rgba(226, 214, 255, 0.28)';
+    ctx.lineWidth = isSelected ? 2.2 : sec.isBonus ? 1.8 : 1.2;
     ctx.beginPath();
     ctx.roundRect(p.x - pillW * 0.5, ly - pillH * 0.5, pillW, pillH, 999);
     ctx.fill();
@@ -864,7 +924,7 @@ export function createClusterMapView({
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = unlocked ? '#F5F3FF' : '#9687BA';
+    ctx.fillStyle = unlocked ? (sec.isBonus ? '#FDE68A' : '#F5F3FF') : sec.isBonus ? '#F59E0B' : '#9687BA';
     ctx.fillText(labelText, p.x, ly + 0.5);
 
     if (starsCount > 0) {
