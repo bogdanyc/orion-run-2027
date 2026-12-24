@@ -1,5 +1,5 @@
 import { getHeroById } from '../config/heroes.js?v=202707';
-import { INTRO_DIALOGUE, INTRO_SCENE } from '../config/dialogues.js?v=202711';
+import { INTRO_DIALOGUE, INTRO_SCENE } from '../config/dialogues.js?v=202713';
 import { getAssetUrl } from '../assets/sprites.js';
 import { sound } from '../audio/sound.js';
 

@@ -1,5 +1,5 @@
 import { getHeroById } from '../config/heroes.js?v=202707';
-import { ALKOBUFET_DIALOGUE, ALKOBUFET_SCENE } from '../config/dialogues.js?v=202711';
+import { ALKOBUFET_DIALOGUE, ALKOBUFET_SCENE } from '../config/dialogues.js?v=202713';
 import { getAssetUrl } from '../assets/sprites.js';
 import { sound } from '../audio/sound.js';
 

@@ -1,6 +1,6 @@
 import { HQ_UPGRADES, SECTORS, hasAlkobufetBonus } from './config/sectors.js?v=202711';
 import { getHeroById } from './config/heroes.js?v=202707';
-import { BRIDGE_DIALOGUES } from './config/dialogues.js?v=202711';
+import { BRIDGE_DIALOGUES } from './config/dialogues.js?v=202713';
 import { sound } from './audio/sound.js';
 import {
   getSquadStats,
@@ -17,9 +17,9 @@ import { OrionGameEngine } from './engine/game.js?v=202712';
 import { OrionRenderer } from './render/renderer.js?v=202710';
 import { createClusterMapView } from './ui/mapView.js?v=202711';
 import { renderHeroSelectScreen } from './ui/heroSelectView.js?v=202708';
-import { renderIntroDialogue, showBridgeDialogueModal } from './ui/dialogueView.js?v=202711';
-import { renderAlkobufetCutscene } from './ui/alkobufetView.js?v=202711';
-import { renderEndingCutscene } from './ui/endingView.js?v=202711';
+import { renderIntroDialogue, showBridgeDialogueModal } from './ui/dialogueView.js?v=202713';
+import { renderAlkobufetCutscene } from './ui/alkobufetView.js?v=202713';
+import { renderEndingCutscene } from './ui/endingView.js?v=202713';
 import { getAssetUrl, preloadAllSprites } from './assets/sprites.js';
 
 preloadAllSprites();
