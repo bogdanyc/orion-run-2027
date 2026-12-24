@@ -5967,10 +5967,10 @@ class OrionGameEngine {
     this.bossBombs.push({
       x: laneX,
       z: b.z - 2.5,
-      speed: b.pattern === 'final_overlord' ? 16.5 : 14.8,
+      speed: b.pattern === 'final_overlord' ? 16.2 : 14.6,
       hp: 1,
       maxHp: 1,
-      radius: 0.21,
+      radius: 0.18,
       damage: b.pattern === 'final_overlord' ? 3 : 2,
       style: b.bombStyle || 'plasma',
       label,
@@ -5981,20 +5981,55 @@ class OrionGameEngine {
     });
   }
 
-  _triggerBossAttack(b) {
-    const lanes = [-0.62, 0, 0.62];
-    const pickLaneNearPlayer = () => {
-      let best = lanes[0];
-      let minD = 9;
-      for (const l of lanes) {
-        const d = Math.abs(l - this.playerX);
-        if (d < minD) {
-          minD = d;
-          best = l;
-        }
+  _getLaneIdx(x, lanes) {
+    let bestIdx = 0;
+    let minD = 99;
+    for (let i = 0; i < lanes.length; i++) {
+      const d = Math.abs(lanes[i] - x);
+      if (d < minD) {
+        minD = d;
+        bestIdx = i;
       }
-      return best;
-    };
+    }
+    return bestIdx;
+  }
+
+  _triggerBossAttack(b) {
+    const lanes = [-0.64, 0, 0.64];
+
+    // Check which lanes already have an active laser or incoming bomb so we NEVER block all 3 lanes across overlapping waves!
+    const occupied = new Set();
+    for (const l of this.bossLasers) {
+      occupied.add(this._getLaneIdx(l.laneX, lanes));
+    }
+    for (const bm of this.bossBombs) {
+      if (bm.hp > 0 && bm.z > -1 && bm.z < 36) {
+        occupied.add(this._getLaneIdx(bm.x, lanes));
+      }
+    }
+
+    // Always reserve at least ONE guaranteed empty safe lane (0, 1, or 2)!
+    const freeIndices = [0, 1, 2].filter((idx) => !occupied.has(idx));
+    let safeIdx;
+    if (freeIndices.length > 0) {
+      // Rotate safe lane nicely among currently free lanes so combat stays dynamic yet 100% fair
+      const preferred = freeIndices.filter((idx) => idx !== b.lastSafeIdx);
+      const pool = preferred.length > 0 ? preferred : freeIndices;
+      safeIdx = pool[b.attackCount % pool.length];
+    } else {
+      // Fallback if all lanes somehow had old projectiles: pick the lane with the furthest bomb and clear no extra threat there
+      safeIdx = (b.attackCount + 1) % 3;
+    }
+    b.lastSafeIdx = safeIdx;
+
+    // Strictly at most 2 danger lanes — NEVER touch lanes[safeIdx]!
+    const dangerIndices = [0, 1, 2].filter((idx) => idx !== safeIdx);
+    const dangerLanes = dangerIndices.map((idx) => lanes[idx]);
+
+    // Put the player's current lane first in dangerLanes if it isn't the safe lane
+    const playerLaneIdx = this._getLaneIdx(this.playerX, lanes);
+    const primaryDanger = dangerIndices.includes(playerLaneIdx) ? lanes[playerLaneIdx] : dangerLanes[0];
+    const secondaryDanger = dangerLanes.find((lx) => lx !== primaryDanger) ?? dangerLanes[0];
 
     if (b.taunts && b.attackCount % 2 === 1 && !b.giggles) {
       const taunt = b.taunts[b.attackCount % b.taunts.length];
@@ -6002,83 +6037,73 @@ class OrionGameEngine {
     }
 
     if (b.pattern === 'laser_single') {
-      this._addBossLaser(pickLaneNearPlayer(), 0.3, 1.05, b.color);
+      this._addBossLaser(primaryDanger, 0.24, 1.05, b.color);
       sound.playBombThrow();
-      this._spawnBossBomb(b, lanes[(b.attackCount + 1) % 3]);
-      if (b.attackCount % 2 === 0) this._spawnBossMinions(b, b.spawnMinions);
+      this._spawnBossBomb(b, secondaryDanger);
+      if (b.attackCount % 2 === 0) this._spawnBossMinions(b, b.spawnMinions, dangerLanes);
     } else if (b.pattern === 'dual_artifacts') {
       sound.playBombThrow();
-      const targetL = pickLaneNearPlayer();
-      this._spawnBossBomb(b, targetL);
-      if (b.phase2) this._spawnBossBomb(b, targetL === 0 ? -0.62 : 0);
+      this._spawnBossBomb(b, primaryDanger);
+      if (b.phase2) this._spawnBossBomb(b, secondaryDanger);
       if (b.attackCount % 2 === 0) {
-        this._addBossLaser(lanes[b.attackCount % 3], 0.3, 1.0, b.color);
-        this._spawnBossMinions(b, b.spawnMinions);
+        this._addBossLaser(secondaryDanger, 0.24, 1.0, b.color);
+        this._spawnBossMinions(b, b.spawnMinions, dangerLanes);
       }
     } else if (b.pattern === 'swarm_sweep') {
       sound.playBombThrow();
       if (b.attackCount % 2 === 1) {
-        this._spawnBossBomb(b, -0.58);
-        this._spawnBossBomb(b, 0.58);
+        this._spawnBossBomb(b, dangerLanes[0]);
+        this._spawnBossBomb(b, dangerLanes[1]);
       } else {
-        this._addBossLaser(pickLaneNearPlayer(), 0.32, 0.95, b.color);
-        this._spawnBossBomb(b, 0);
-        this._spawnBossMinions(b, b.spawnMinions);
+        this._addBossLaser(primaryDanger, 0.24, 0.98, b.color);
+        this._spawnBossBomb(b, secondaryDanger);
+        this._spawnBossMinions(b, b.spawnMinions, dangerLanes);
       }
     } else if (b.pattern === 'cloudlink_bombs') {
       sound.playBombThrow();
       const labels = b.bombLabels;
       const l1 = labels[(b.attackCount * 2) % labels.length];
       const l2 = labels[(b.attackCount * 2 + 1) % labels.length];
-      const openIdx = b.attackCount % 3;
-      const dropLanes = lanes.filter((_, idx) => idx !== openIdx);
-      this._spawnBossBomb(b, dropLanes[0], l1);
-      this._spawnBossBomb(b, dropLanes[1], l2);
+      this._spawnBossBomb(b, dangerLanes[0], l1);
+      this._spawnBossBomb(b, dangerLanes[1], l2);
       if (b.attackCount % 2 === 0) {
-        this._addBossLaser(lanes[openIdx], 0.28, 1.15, '#38E8FF');
+        this._addBossLaser(primaryDanger, 0.24, 1.12, '#38E8FF');
       }
       if (b.phase2 && b.attackCount % 2 === 1) {
-        this._spawnBossMinions(b, b.spawnMinions);
+        this._spawnBossMinions(b, b.spawnMinions, dangerLanes);
       }
     } else if (b.pattern === 'ice_blizzard') {
       sound.playIceBlast();
       if (b.attackCount % 2 === 1) {
-        this._addBossLaser(-0.62, 0.29, 1.05, '#38E8FF');
-        this._addBossLaser(0.62, 0.29, 1.05, '#38E8FF');
-        this._spawnBossBomb(b, 0);
+        this._addBossLaser(dangerLanes[0], 0.24, 1.05, '#38E8FF');
+        this._addBossLaser(dangerLanes[1], 0.24, 1.05, '#38E8FF');
+        this._spawnBossBomb(b, primaryDanger);
       } else {
-        this._addBossLaser(0, 0.32, 1.0, '#67E8F9');
-        this._spawnBossBomb(b, -0.6);
-        this._spawnBossBomb(b, 0.6);
-        this._spawnBossMinions(b, b.spawnMinions);
+        this._addBossLaser(primaryDanger, 0.24, 1.0, '#67E8F9');
+        this._spawnBossBomb(b, secondaryDanger);
+        this._spawnBossMinions(b, b.spawnMinions, dangerLanes);
       }
     } else if (b.pattern === 'alert_storm') {
       sound.playBombThrow();
       if (b.attackCount % 2 === 1) {
-        this._addBossLaser(-0.62, 0.29, 0.98, '#EF4444');
-        this._addBossLaser(0.62, 0.29, 0.98, '#EF4444');
-        this._spawnBossBomb(b, 0);
+        this._addBossLaser(dangerLanes[0], 0.24, 1.0, '#EF4444');
+        this._addBossLaser(dangerLanes[1], 0.24, 1.0, '#EF4444');
       } else {
-        const tgt = pickLaneNearPlayer();
-        this._addBossLaser(tgt, 0.3, 0.95, '#EF4444');
-        const otherLanes = lanes.filter((lx) => lx !== tgt);
-        this._spawnBossBomb(b, otherLanes[0]);
-        this._spawnBossBomb(b, otherLanes[1]);
-        this._spawnBossMinions(b, b.spawnMinions);
+        this._addBossLaser(primaryDanger, 0.24, 0.98, '#EF4444');
+        this._spawnBossBomb(b, secondaryDanger);
+        this._spawnBossMinions(b, b.spawnMinions, dangerLanes);
       }
     } else {
-      // FINALE: ChatGPT Overlord
+      // FINALE: ChatGPT Overlord — intense 2-lane pressure, ALWAYS leaving 1 clean empty escape lane!
       sound.playBombThrow();
-      const openIdx = b.attackCount % 3;
-      lanes.forEach((lx, idx) => {
-        if (idx !== openIdx) this._addBossLaser(lx, 0.29, b.phase2 ? 0.92 : 1.05, '#10A37F');
-      });
-      this._spawnBossBomb(b, lanes[openIdx]);
+      this._addBossLaser(dangerLanes[0], 0.24, b.phase2 ? 0.95 : 1.05, '#10A37F');
+      this._addBossLaser(dangerLanes[1], 0.24, b.phase2 ? 0.95 : 1.05, '#10A37F');
+      this._spawnBossBomb(b, primaryDanger);
       if (b.phase2 || b.attackCount % 2 === 0) {
-        this._spawnBossBomb(b, lanes[(openIdx + 1) % 3]);
+        this._spawnBossBomb(b, secondaryDanger);
       }
       if (b.attackCount % 2 === 0) {
-        this._spawnBossMinions(b, b.phase2 ? b.spawnMinions + 2 : b.spawnMinions);
+        this._spawnBossMinions(b, b.phase2 ? b.spawnMinions + 1 : b.spawnMinions, dangerLanes);
       }
     }
   }
@@ -6107,7 +6132,8 @@ class OrionGameEngine {
       bm.flash = Math.max(0, bm.flash - dt * 8);
 
       if (bm.z <= 1.6 && bm.z >= -1.6) {
-        if (Math.abs(bm.x - this.playerX) <= footW + bm.radius) {
+        const hitHalfW = Math.min(0.2, footW * 0.5) + bm.radius;
+        if (Math.abs(bm.x - this.playerX) <= hitHalfW) {
           bm.hp = 0;
           if (this.vipTimer > 0 && (this.vipKind === 'car' || this.vipKind === 'bike' || this.vipKind === 'mentor_badge' || this.vipKind === 'shield')) {
             this.spawnShockwave(bm.x, 1.0, '#FDE047', 0.55);
@@ -6139,12 +6165,14 @@ class OrionGameEngine {
     }
   }
 
-  _spawnBossMinions(b, count) {
+  _spawnBossMinions(b, count, allowedLanes = [-0.64, 0.64]) {
     const def = ENEMY_TYPES.swarm;
     const diffMult = 1 + (this.sector.difficulty - 1) * 0.22;
+    const laneList = allowedLanes && allowedLanes.length > 0 ? allowedLanes : [-0.64, 0.64];
     for (let i = 0; i < count; i++) {
-      const frac = count > 1 ? i / (count - 1) - 0.5 : 0;
-      const x = Math.max(-0.85, Math.min(0.85, b.x + frac * 1.15));
+      const baseLane = laneList[i % laneList.length];
+      const jitter = (Math.random() - 0.5) * 0.22;
+      const x = Math.max(-0.85, Math.min(0.85, baseLane + jitter));
       const hp = def.hp * diffMult * 1.2;
       this.enemies.push({
         type: 'swarm',
@@ -6176,7 +6204,7 @@ class OrionGameEngine {
         this.addShake(5.5);
       } else if (l.state === 'firing') {
         l.hitCooldown -= dt;
-        if (l.hitCooldown <= 0 && Math.abs(this.playerX - l.laneX) <= l.halfW + footW * 0.45) {
+        if (l.hitCooldown <= 0 && Math.abs(this.playerX - l.laneX) <= l.halfW + Math.min(0.14, footW * 0.35)) {
           l.hitCooldown = 0.3;
           const loss = Math.max(1, Math.min(3, Math.ceil(this.squadCount * 0.08)));
           this._modifySquad(-loss);
