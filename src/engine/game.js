@@ -522,7 +522,7 @@ export class OrionGameEngine {
     this.fireAccum -= volleys;
 
     const isSnowflake = this.vipTimer > 0 && this.vipKind === 'droplet';
-    const vipDmgBoost = isCoconut || isSnowflake ? 1.4 : 1.0;
+    const vipDmgBoost = isSnowflake ? 1.4 : 1.0;
     const unitDamage = w.damage * this.squadStats.damageMult * this.runDamageMult * levelDmgBoost * vipDmgBoost;
 
     // Cap simultaneous visual streams so 100 soldiers stay silky 60fps while preserving TRUE linear DPS!
@@ -548,14 +548,14 @@ export class OrionGameEngine {
             vz: w.speed,
             damage: unitDamage * powerPerStream,
             hitPower: powerPerStream,
-            color: isSnowflake ? '#67E8F9' : isCoconut ? '#F59E0B' : w.color,
-            glow: isSnowflake ? '#38E8FF' : isCoconut ? '#D97706' : w.glow,
-            size: isCoconut || isSnowflake ? w.bulletSize * 1.35 : w.bulletSize,
+            color: isSnowflake ? '#67E8F9' : w.color,
+            glow: isSnowflake ? '#38E8FF' : w.glow,
+            size: isSnowflake ? w.bulletSize * 1.35 : w.bulletSize,
             pierce: w.pierce,
-            aoe: isCoconut || isSnowflake ? Math.max(w.aoe, 0.24) : w.aoe,
+            aoe: isSnowflake ? Math.max(w.aoe, 0.24) : w.aoe,
             chain: w.chain,
-            isBeam: !isCoconut && !isSnowflake && !!w.isBeam,
-            isRocket: !isCoconut && !isSnowflake && !!w.isRocket,
+            isBeam: !isSnowflake && !!w.isBeam,
+            isRocket: !isSnowflake && !!w.isRocket,
             isChain: !!w.isChain,
             projectileKind: isSnowflake ? 'snowflake' : 'bolt',
             hitIds: new Set(),

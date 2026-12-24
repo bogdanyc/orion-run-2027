@@ -5062,7 +5062,7 @@ class OrionGameEngine {
     this.fireAccum -= volleys;
 
     const isSnowflake = this.vipTimer > 0 && this.vipKind === 'droplet';
-    const vipDmgBoost = isCoconut || isSnowflake ? 1.4 : 1.0;
+    const vipDmgBoost = isSnowflake ? 1.4 : 1.0;
     const unitDamage = w.damage * this.squadStats.damageMult * this.runDamageMult * levelDmgBoost * vipDmgBoost;
 
     // Cap simultaneous visual streams so 100 soldiers stay silky 60fps while preserving TRUE linear DPS!
@@ -5088,14 +5088,14 @@ class OrionGameEngine {
             vz: w.speed,
             damage: unitDamage * powerPerStream,
             hitPower: powerPerStream,
-            color: isSnowflake ? '#67E8F9' : isCoconut ? '#F59E0B' : w.color,
-            glow: isSnowflake ? '#38E8FF' : isCoconut ? '#D97706' : w.glow,
-            size: isCoconut || isSnowflake ? w.bulletSize * 1.35 : w.bulletSize,
+            color: isSnowflake ? '#67E8F9' : w.color,
+            glow: isSnowflake ? '#38E8FF' : w.glow,
+            size: isSnowflake ? w.bulletSize * 1.35 : w.bulletSize,
             pierce: w.pierce,
-            aoe: isCoconut || isSnowflake ? Math.max(w.aoe, 0.24) : w.aoe,
+            aoe: isSnowflake ? Math.max(w.aoe, 0.24) : w.aoe,
             chain: w.chain,
-            isBeam: !isCoconut && !isSnowflake && !!w.isBeam,
-            isRocket: !isCoconut && !isSnowflake && !!w.isRocket,
+            isBeam: !isSnowflake && !!w.isBeam,
+            isRocket: !isSnowflake && !!w.isRocket,
             isChain: !!w.isChain,
             projectileKind: isSnowflake ? 'snowflake' : 'bolt',
             hitIds: new Set(),
@@ -6237,7 +6237,7 @@ class OrionRenderer {
       renderables.push({ z: game.boss.z, fn: () => this._drawBoss3D(ctx, game.boss, nowSec) });
     }
 
-    // Bullets (normal energy bolts, Vasilisa's spinning 3D coconuts, or Katya Z's crystal snowflakes!)
+    // Bullets (normal energy bolts or Katya Z's crystal snowflakes!)
     for (const b of game.bullets) {
       renderables.push({ z: b.z, fn: () => this._drawBullet(ctx, b, nowSec) });
     }
@@ -7407,25 +7407,6 @@ class OrionRenderer {
   _drawBullet(ctx, b, nowSec = 0) {
     const head = this.proj.project(b.x, b.z, 0.24);
     const u = head.scale * this.proj.entityBoost;
-
-    // Vasilisa's Coconut VIP ammo: spinning 3D brown coconuts!
-    if (b.projectileKind === 'coconut') {
-      const cocoImg = getSprite('vip_coconut');
-      const sz = Math.max(14, 30 * u);
-      ctx.save();
-      ctx.translate(head.x, head.y);
-      ctx.rotate(nowSec * 14 + b.z * 0.4);
-      if (cocoImg) {
-        ctx.drawImage(cocoImg, -sz * 0.5, -sz * 0.5, sz, sz);
-      } else {
-        ctx.fillStyle = '#92400E';
-        ctx.beginPath();
-        ctx.arc(0, 0, sz * 0.45, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-      return;
-    }
 
     // Katya Z's Droplet VIP ammo: glowing spinning 6-point crystal snowflakes!
     if (b.projectileKind === 'snowflake') {

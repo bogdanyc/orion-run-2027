@@ -88,7 +88,7 @@ export class OrionRenderer {
       renderables.push({ z: game.boss.z, fn: () => this._drawBoss3D(ctx, game.boss, nowSec) });
     }
 
-    // Bullets (normal energy bolts, Vasilisa's spinning 3D coconuts, or Katya Z's crystal snowflakes!)
+    // Bullets (normal energy bolts or Katya Z's crystal snowflakes!)
     for (const b of game.bullets) {
       renderables.push({ z: b.z, fn: () => this._drawBullet(ctx, b, nowSec) });
     }
@@ -1258,25 +1258,6 @@ export class OrionRenderer {
   _drawBullet(ctx, b, nowSec = 0) {
     const head = this.proj.project(b.x, b.z, 0.24);
     const u = head.scale * this.proj.entityBoost;
-
-    // Vasilisa's Coconut VIP ammo: spinning 3D brown coconuts!
-    if (b.projectileKind === 'coconut') {
-      const cocoImg = getSprite('vip_coconut');
-      const sz = Math.max(14, 30 * u);
-      ctx.save();
-      ctx.translate(head.x, head.y);
-      ctx.rotate(nowSec * 14 + b.z * 0.4);
-      if (cocoImg) {
-        ctx.drawImage(cocoImg, -sz * 0.5, -sz * 0.5, sz, sz);
-      } else {
-        ctx.fillStyle = '#92400E';
-        ctx.beginPath();
-        ctx.arc(0, 0, sz * 0.45, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-      return;
-    }
 
     // Katya Z's Droplet VIP ammo: glowing spinning 6-point crystal snowflakes!
     if (b.projectileKind === 'snowflake') {

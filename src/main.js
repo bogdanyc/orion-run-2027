@@ -12,8 +12,8 @@ import {
   resetSave,
 } from './state/storage.js';
 import { RoadProjection } from './engine/projection.js';
-import { OrionGameEngine } from './engine/game.js?v=202707';
-import { OrionRenderer } from './render/renderer.js?v=202707';
+import { OrionGameEngine } from './engine/game.js?v=202709';
+import { OrionRenderer } from './render/renderer.js?v=202709';
 import { createClusterMapView } from './ui/mapView.js?v=202707';
 import { renderHeroSelectScreen } from './ui/heroSelectView.js?v=202708';
 import { renderIntroDialogue, showBridgeDialogueModal } from './ui/dialogueView.js?v=202707';
