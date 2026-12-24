@@ -482,20 +482,24 @@ export class OrionGameEngine {
 
   getSquadVisualOffsets() {
     if (this.vipTimer > 0 && this.vipKind === 'snowboard') {
-      // Horizontal heel-edge snowboard formation ("на заднем канте"): whole crowd rides side-by-side on one wide board!
-      const visible = Math.min(this.squadCount, 36);
-      const halfSpan = Math.min(0.39, 0.08 + Math.sqrt(Math.min(this.squadCount, 40)) * 0.046);
-      const rows = visible <= 7 ? 1 : 2;
-      const perRow = Math.ceil(visible / rows);
-      const offsets = [];
-      for (let i = 0; i < visible; i++) {
-        const row = i < perRow ? 0 : 1;
-        const idxInRow = row === 0 ? i : i - perRow;
-        const rowCount = row === 0 ? perRow : visible - perRow;
-        const frac = rowCount > 1 ? idxInRow / (rowCount - 1) - 0.5 : 0;
-        const dx = frac * halfSpan * 2 * (row === 1 ? 0.88 : 1.0);
-        const dz = row === 0 ? 0.14 : -0.14;
-        offsets.push({ dx, dz });
+      // Stylish, natural horizontal heel-edge snowboarding crew (leader Dima centered, max 11 visual riders so no clone-wall!)
+      const visible = Math.min(this.squadCount, 11);
+      const halfSpan = Math.min(0.36, 0.06 + Math.min(visible, 11) * 0.028);
+      const offsets = [{ dx: 0, dz: 0.14 }]; // idx 0: lead Dima centered cleanly in front!
+      const frontExtras = Math.min(visible - 1, 4);
+      const backCount = Math.max(0, visible - 1 - frontExtras);
+
+      // Fill front row symmetrically left/right around lead Dima
+      for (let i = 0; i < frontExtras; i++) {
+        const pair = Math.floor(i / 2) + 1;
+        const side = i % 2 === 0 ? -1 : 1;
+        const step = halfSpan / Math.max(1, Math.ceil(frontExtras / 2));
+        offsets.push({ dx: side * pair * step, dz: 0.1 + (pair % 2) * 0.03 });
+      }
+      // Fill staggered slightly-behind row neatly in the gaps between front riders
+      for (let j = 0; j < backCount; j++) {
+        const frac = backCount > 1 ? j / (backCount - 1) - 0.5 : 0;
+        offsets.push({ dx: frac * halfSpan * 1.72, dz: -0.18 + (j % 2) * 0.04 });
       }
       return offsets;
     }

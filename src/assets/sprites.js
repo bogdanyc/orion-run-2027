@@ -19,6 +19,7 @@ export const ASSET_KEYS = [
   'boss_brad',
   'vip_droplet',
   'vip_snowboard',
+  'snowboard_team_rear',
   'vip_shield',
   'ferrari_rear',
   // Enemies & Neutral Cyber-Bosses + Final ChatGPT Boss

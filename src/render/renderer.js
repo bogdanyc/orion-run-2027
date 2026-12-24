@@ -121,15 +121,10 @@ export class OrionRenderer {
     const steerLean = Math.max(-1, Math.min(1, (game.targetX - game.playerX) * 2.5));
 
     if (onBoard) {
-      // Wide horizontal twin-tip neon snowboard underneath the whole crowd (heel-edge carve!)
+      // Real 3D wide horizontal heel-edge neon snowboard right underneath the whole crew!
       renderables.push({
-        z: 0.45,
-        fn: () => this._drawTeamSnowboardDeck3D(ctx, game, offsets, steerLean, nowSec),
-      });
-      // Crisp glowing heel-edge snow-carve lip right in front of boots so board is ALWAYS unmistakably visible!
-      renderables.push({
-        z: -0.45,
-        fn: () => this._drawTeamSnowboardEdge3D(ctx, game, offsets, steerLean, nowSec),
+        z: 0.52,
+        fn: () => this._drawTeamSnowboard3D(ctx, game, offsets, steerLean, nowSec),
       });
     }
 
@@ -1270,8 +1265,8 @@ export class OrionRenderer {
     }
   }
 
-  // DIMA'S WIDE HORIZONTAL TEAM SNOWBOARD ("НА ЗАДНЕМ КАНТЕ" — whole crowd rides side-by-side!)
-  _getTeamSnowboardMetrics(game, offsets) {
+  // DIMA'S REAL 3D HORIZONTAL HEEL-EDGE TEAM SNOWBOARD ("НА ЗАДНЕМ КАНТЕ")
+  _drawTeamSnowboard3D(ctx, game, offsets, steerLean, nowSec) {
     let minDx = 0;
     let maxDx = 0;
     for (const o of offsets) {
@@ -1286,150 +1281,35 @@ export class OrionRenderer {
     const s = pC.scale * this.proj.heroBoost;
     const cx = (pL.x + pR.x) * 0.5;
     const cy = pC.y;
-    // Extend rounded twin nose & tail tips boldly past leftmost and rightmost boots!
-    const deckW = Math.max(132 * s, (pR.x - pL.x) + 84 * s);
-    const deckH = Math.max(26 * s, 32 * s);
-    return { cx, cy, s, deckW, deckH };
-  }
 
-  _drawTeamSnowboardDeck3D(ctx, game, offsets, steerLean, nowSec) {
-    const { cx, cy, s, deckW, deckH } = this._getTeamSnowboardMetrics(game, offsets);
-    const glideBob = Math.sin(nowSec * 7.5) * 2.2 * s;
+    // Extend upturned 3D twin tips generously past leftmost & rightmost boots so the full board is always clearly visible!
+    const boardW = Math.max(150 * s, (pR.x - pL.x) + 116 * s);
+    const boardImg = getSprite('snowboard_team_rear') || getSprite('vip_snowboard');
+    const aspect = boardImg ? boardImg.naturalHeight / boardImg.naturalWidth : 0.28;
+    const boardH = Math.min(82 * s, Math.max(36 * s, boardW * aspect));
+    const glideBob = Math.sin(nowSec * 7.5) * 2.0 * s;
     const tilt = steerLean * 0.065;
-    const hw = deckW * 0.5;
-    const hh = deckH * 0.5;
 
     ctx.save();
-    ctx.translate(cx, cy + 4 * s - glideBob * 0.5);
+    ctx.translate(cx, cy + 5 * s - glideBob * 0.5);
     ctx.rotate(tilt);
 
-    // 1. Deep ground contact shadow under the tilted board
-    ctx.fillStyle = 'rgba(2, 1, 10, 0.72)';
+    // Subtle realistic contact shadow + soft icy floor reflection under the real 3D snowboard
+    ctx.fillStyle = 'rgba(2, 1, 10, 0.65)';
     ctx.beginPath();
-    ctx.ellipse(0, hh * 0.85, hw * 0.96, hh * 0.65, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, boardH * 0.28, boardW * 0.48, boardH * 0.34, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Frothy snow-carve wake kicking out behind the horizontal heel edge
-    const wakeGrad = ctx.createRadialGradient(0, hh * 0.6, hw * 0.15, 0, hh * 0.7, hw * 1.12);
-    wakeGrad.addColorStop(0, 'rgba(224, 242, 254, 0.55)');
-    wakeGrad.addColorStop(0.6, 'rgba(56, 232, 255, 0.28)');
-    wakeGrad.addColorStop(1, 'rgba(56, 232, 255, 0)');
-    ctx.fillStyle = wakeGrad;
+    const iceGlow = ctx.createRadialGradient(0, boardH * 0.22, boardW * 0.08, 0, boardH * 0.22, boardW * 0.54);
+    iceGlow.addColorStop(0, 'rgba(56, 232, 255, 0.32)');
+    iceGlow.addColorStop(1, 'rgba(56, 232, 255, 0)');
+    ctx.fillStyle = iceGlow;
     ctx.beginPath();
-    ctx.ellipse(0, hh * 0.75, hw * 1.08, hh * 0.82, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, boardH * 0.22, boardW * 0.54, boardH * 0.42, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3. Upturned twin-tip horizontal snowboard top deck (stadium shape with raised nose & tail)
-    ctx.save();
-    this._roundRect(ctx, -hw, -hh, deckW, deckH, hh);
-    const deckGrad = ctx.createLinearGradient(0, -hh, 0, hh);
-    deckGrad.addColorStop(0, '#1E1438');
-    deckGrad.addColorStop(0.45, '#110A24');
-    deckGrad.addColorStop(1, '#26184A');
-    ctx.fillStyle = deckGrad;
-    ctx.fill();
-
-    ctx.clip();
-    // Vibrant neon cyan & hot-pink cyber snowboard stripes across the horizontal deck!
-    ctx.fillStyle = '#38E8FF';
-    ctx.beginPath();
-    ctx.moveTo(-hw * 0.94, -hh);
-    ctx.lineTo(-hw * 0.68, -hh);
-    ctx.lineTo(-hw * 0.78, hh);
-    ctx.lineTo(-hw * 1.02, hh);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(hw * 0.68, -hh);
-    ctx.lineTo(hw * 0.94, -hh);
-    ctx.lineTo(hw * 1.02, hh);
-    ctx.lineTo(hw * 0.78, hh);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#FF2EC4';
-    ctx.beginPath();
-    ctx.moveTo(-hw * 0.56, -hh);
-    ctx.lineTo(-hw * 0.42, -hh);
-    ctx.lineTo(-hw * 0.52, hh);
-    ctx.lineTo(-hw * 0.66, hh);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(hw * 0.42, -hh);
-    ctx.lineTo(hw * 0.56, -hh);
-    ctx.lineTo(hw * 0.66, hh);
-    ctx.lineTo(hw * 0.52, hh);
-    ctx.closePath();
-    ctx.fill();
-
-    // Center neon racing chevron strip
-    ctx.fillStyle = 'rgba(56, 232, 255, 0.28)';
-    ctx.fillRect(-hw * 0.32, -hh * 0.35, hw * 0.64, deckH * 0.35);
-    ctx.restore();
-
-    // Glowing neon cyan outer deck rim
-    ctx.strokeStyle = '#38E8FF';
-    ctx.shadowColor = '#38E8FF';
-    ctx.shadowBlur = 14 * s;
-    ctx.lineWidth = Math.max(2, 2.8 * s);
-    this._roundRect(ctx, -hw, -hh, deckW, deckH, hh);
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    ctx.restore();
-  }
-
-  _drawTeamSnowboardEdge3D(ctx, game, offsets, steerLean, nowSec) {
-    // Drawn IN FRONT of the crowd's heels so the tilted heel-edge sidewall & underside carving edge are ALWAYS clearly visible!
-    const { cx, cy, s, deckW, deckH } = this._getTeamSnowboardMetrics(game, offsets);
-    const glideBob = Math.sin(nowSec * 7.5) * 2.2 * s;
-    const tilt = steerLean * 0.065;
-    const hw = deckW * 0.5;
-    const hh = deckH * 0.5;
-    const edgeThick = Math.max(7, 9.5 * s);
-
-    ctx.save();
-    ctx.translate(cx, cy + 4 * s - glideBob * 0.5);
-    ctx.rotate(tilt);
-
-    // Tilted heel-edge board base/sidewall facing the camera (gives unmistakable "на заднем канте" 3D angle!)
-    const sideGrad = ctx.createLinearGradient(-hw, 0, hw, 0);
-    sideGrad.addColorStop(0, '#38E8FF');
-    sideGrad.addColorStop(0.22, '#FF2EC4');
-    sideGrad.addColorStop(0.5, '#E0F2FE');
-    sideGrad.addColorStop(0.78, '#FF2EC4');
-    sideGrad.addColorStop(1, '#38E8FF');
-
-    ctx.fillStyle = '#0D0620';
-    ctx.strokeStyle = sideGrad;
-    ctx.shadowColor = '#38E8FF';
-    ctx.shadowBlur = 12 * s;
-    ctx.lineWidth = Math.max(2.2, 3 * s);
-    this._roundRect(ctx, -hw * 0.98, hh * 0.25, deckW * 0.96, edgeThick, edgeThick * 0.5);
-    ctx.fill();
-    ctx.stroke();
-
-    // Bright icy metal steel-edge highlight along the very bottom cutting edge
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = Math.max(1.2, 1.8 * s);
-    ctx.beginPath();
-    ctx.moveTo(-hw * 0.88, hh * 0.25 + edgeThick * 0.78);
-    ctx.lineTo(hw * 0.88, hh * 0.25 + edgeThick * 0.78);
-    ctx.stroke();
-
-    // Animated crisp snow-spray puffs along the heel edge
-    for (let k = -4; k <= 4; k++) {
-      const px = (k / 4.4) * hw * 0.92 + Math.sin(nowSec * 14 + k * 2.1) * 5 * s;
-      const py = hh * 0.25 + edgeThick + (1.5 + Math.abs(Math.sin(nowSec * 18 + k * 1.7)) * 4.5) * s;
-      const pr = (3.2 + Math.abs(Math.cos(nowSec * 12 + k)) * 3.5) * s;
-      ctx.fillStyle = k % 2 === 0 ? 'rgba(240, 249, 255, 0.85)' : 'rgba(56, 232, 255, 0.65)';
-      ctx.beginPath();
-      ctx.arc(px, py, pr, 0, Math.PI * 2);
-      ctx.fill();
+    if (boardImg) {
+      ctx.drawImage(boardImg, -boardW * 0.5, -boardH * 0.56, boardW, boardH);
     }
 
     ctx.restore();
@@ -1438,16 +1318,15 @@ export class OrionRenderer {
   // REAL 3D CHOSEN HERO CHARGING DEAD-STRAIGHT FORWARD (OR ENTIRE SQUAD CARVING ON HORIZONTAL SNOWBOARD!)
   _drawWarrior3D(ctx, x, z, idx, weapon, backSpriteKey, muzzleFlash, nowSec, onSnowboard = false, steerLean = 0) {
     const p = this.proj.project(x, z, 0);
-    const s = p.scale * this.proj.heroBoost * (idx === 0 ? 1.16 : 1.02);
-    const stride = onSnowboard ? Math.sin(nowSec * 6) * 0.18 : Math.sin(nowSec * 15 + idx * 1.7);
-    const bob = onSnowboard ? Math.sin(nowSec * 7.5) * 2.2 * s : Math.abs(stride) * 4.2 * s;
-    const sway = onSnowboard ? steerLean * 0.14 : stride * 0.032;
+    const s = p.scale * this.proj.heroBoost * (onSnowboard ? (idx === 0 ? 1.08 : 1.0) : (idx === 0 ? 1.14 : 1.02));
+    const stride = onSnowboard ? Math.sin(nowSec * 6) * 0.14 : Math.sin(nowSec * 15 + idx * 1.7);
+    const bob = onSnowboard ? Math.sin(nowSec * 7.5) * 2.0 * s : Math.abs(stride) * 4.2 * s;
+    const sway = onSnowboard ? steerLean * 0.12 : stride * 0.032;
     const cx = p.x;
     const footY = p.y;
 
     ctx.save();
     if (!onSnowboard) {
-      // Contact shadow (team snowboard draws its own unified shadow when riding!)
       ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
       ctx.beginPath();
       ctx.ellipse(cx, footY + 2 * s, 16 * s, 5.5 * s, 0, 0, Math.PI * 2);
@@ -1457,7 +1336,7 @@ export class OrionRenderer {
     const runnerImg = getSprite(backSpriteKey) || getSprite('hero_dima_back');
     const drawH = 76 * s;
     const drawW = runnerImg ? drawH * (runnerImg.naturalWidth / runnerImg.naturalHeight) : drawH * 0.65;
-    const liftY = onSnowboard ? 4 * s : 0;
+    const liftY = onSnowboard ? 6 * s : 0;
 
     if (runnerImg) {
       ctx.save();
@@ -1467,17 +1346,6 @@ export class OrionRenderer {
       const sy = 1 + Math.abs(stride) * 0.025;
       ctx.scale(sx, sy);
       ctx.drawImage(runnerImg, -drawW * 0.5, -drawH, drawW, drawH);
-      ctx.restore();
-    }
-
-    if (muzzleFlash > 0.25 && idx < 18) {
-      ctx.save();
-      ctx.fillStyle = weapon.color;
-      ctx.shadowColor = weapon.color;
-      ctx.shadowBlur = 12 * s;
-      ctx.beginPath();
-      ctx.arc(cx + drawW * 0.36, footY - drawH * 0.45 - bob - liftY, (3.4 + muzzleFlash * 4.0) * s, 0, Math.PI * 2);
-      ctx.fill();
       ctx.restore();
     }
 
