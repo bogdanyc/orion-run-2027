@@ -1,4 +1,4 @@
-import { HQ_UPGRADES, SECTORS, hasAlkobufetBonus } from '../config/sectors.js?v=202710';
+import { HQ_UPGRADES, SECTORS, hasAlkobufetBonus } from '../config/sectors.js?v=202711';
 import { getHeroById } from '../config/heroes.js?v=202707';
 import { getAssetUrl, getSprite } from '../assets/sprites.js';
 import {
@@ -8,7 +8,7 @@ import {
   getUpgradeCost,
   getVisibleSectors,
   isSectorUnlocked,
-} from '../state/storage.js?v=202710';
+} from '../state/storage.js?v=202711';
 
 // Winding serpentine paths (7-stage for Igor & Katya P; 8-stage with Alkobufet Shashlychnaya pit-stop before s7 for the rest!)
 const LAND_W = 1080;
@@ -904,7 +904,7 @@ export function createClusterMapView({
     ctx.save();
     const labelText = unlocked
       ? sec.isBonus
-        ? '🥃 Шашлычная'
+        ? '🥃 Алкобуфет'
         : sec.name
       : sec.isBonus
         ? '🥃 БОНУС'

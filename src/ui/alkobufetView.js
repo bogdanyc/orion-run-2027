@@ -1,5 +1,5 @@
 import { getHeroById } from '../config/heroes.js?v=202707';
-import { ALKOBUFET_DIALOGUE, ALKOBUFET_SCENE } from '../config/dialogues.js?v=202710';
+import { ALKOBUFET_DIALOGUE, ALKOBUFET_SCENE } from '../config/dialogues.js?v=202711';
 import { getAssetUrl } from '../assets/sprites.js';
 import { sound } from '../audio/sound.js';
 
@@ -159,7 +159,7 @@ export function renderAlkobufetCutscene({ container, save, onStartBonus, onToggl
     });
 
     const isLast = stepIdx === ALKOBUFET_DIALOGUE.length - 1;
-    nextBtn.textContent = isLast ? 'В ШАШЛЫЧНУЮ →' : 'ДАЛЕЕ →';
+    nextBtn.textContent = isLast ? 'В АЛКОБУФЕТ →' : 'ДАЛЕЕ →';
 
     typingTimer = setInterval(() => {
       charIdx += 2;

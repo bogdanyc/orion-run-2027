@@ -1,4 +1,4 @@
-import { HQ_UPGRADES, SECTORS, hasAlkobufetBonus } from '../config/sectors.js?v=202710';
+import { HQ_UPGRADES, SECTORS, hasAlkobufetBonus } from '../config/sectors.js?v=202711';
 import { getHeroById } from '../config/heroes.js?v=202707';
 
 const STORAGE_KEY = 'orion_run_newyear_v1';

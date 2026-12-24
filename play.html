@@ -3055,33 +3055,20 @@ const FINAL_TEAM_TOAST = 'Команда, вы лучшие! Офис и все 
 
 // Bonus Pit-Stop before Final Boss (everyone except Igor and Katya P)
 const ALKOBUFET_SCENE = {
-  badge: 'АЛКОБУФЕТ «ШАШЛЫЧНАЯ»',
-  address: 'СРЕТЕНКА, 36',
+  badge: 'АЛКОБУФЕТ',
 };
 const ALKOBUFET_DIALOGUE = [
   {
     speaker: 'dima',
-    text: 'Стоп, команда! Впереди главный босс ChatGPT. Заскочим в Алкобуфет «Шашлычная» на Сретенке, подкрепимся перед боем.',
-  },
-  {
-    speaker: 'dima',
-    text: 'Надо бахнуть по две настойки для храбрости, закусить шашлычком и со спокойной душой идти на босса!',
+    text: 'Стоп, команда! Впереди главный босс ChatGPT. Заскочим в Алкобуфет, надо бахнуть по две настойки для храбрости перед боем!',
   },
   {
     speaker: 'natasha',
     text: 'А я 6 бахну на всякий случай!',
   },
   {
-    speaker: 'valeria',
-    text: 'Главное не переборщить с инвестициями в хреновуху. Забираем шашлык, шпроты и заряжаем отряд!',
-  },
-  {
-    speaker: 'alena',
-    text: 'Игоря и Катю П оставили на базе, а мы сейчас отлично подкрепимся. Ненавижу эйай!',
-  },
-  {
     speaker: 'dima',
-    text: 'Договорились! Хватаем настойки и закуски на бонусной дороге, и прямо отсюда идём на финального босса!',
+    text: 'Отлично! Хватаем настойки и закуски на бонусной дороге, и прямо отсюда идём на босса!',
   },
 ];
 
@@ -3483,9 +3470,9 @@ const SECTORS = [
   {
     id: 's_bufet',
     code: 'БОНУС',
-    name: 'Алкобуфет Шашлычная',
+    name: 'Алкобуфет',
     subtitle: 'Подкрепление перед боссом',
-    zoneTag: 'СРЕТЕНКА, 36',
+    zoneTag: 'АЛКОБУФЕТ',
     accent: '#F59E0B',
     accent2: '#EF4444',
     isBonus: true,
@@ -8284,7 +8271,7 @@ function renderAlkobufetCutscene({ container, save, onStartBonus, onToggleMute }
     });
 
     const isLast = stepIdx === ALKOBUFET_DIALOGUE.length - 1;
-    nextBtn.textContent = isLast ? 'В ШАШЛЫЧНУЮ →' : 'ДАЛЕЕ →';
+    nextBtn.textContent = isLast ? 'В АЛКОБУФЕТ →' : 'ДАЛЕЕ →';
 
     typingTimer = setInterval(() => {
       charIdx += 2;
@@ -9714,7 +9701,7 @@ function createClusterMapView({
     ctx.save();
     const labelText = unlocked
       ? sec.isBonus
-        ? '🥃 Шашлычная'
+        ? '🥃 Алкобуфет'
         : sec.name
       : sec.isBonus
         ? '🥃 БОНУС'
@@ -10247,7 +10234,7 @@ function showResultModal(modal, result) {
 
       ${starsHtml}
       ${unlockNote}
-      ${result.victory && result.sector.id === 's_bufet' ? `<div class="ferrari-trophy-pill" style="border-color:#F59E0B;color:#FDE68A;background:rgba(245,158,11,0.14);">🥃 ХРАБРОСТЬ ИЗ ШАШЛЫЧНОЙ: +15% УРОНА И +3 ЩИТА!</div>` : ''}
+      ${result.victory && result.sector.id === 's_bufet' ? `<div class="ferrari-trophy-pill" style="border-color:#F59E0B;color:#FDE68A;background:rgba(245,158,11,0.14);">🥃 ХРАБРОСТЬ ИЗ АЛКОБУФЕТА: +15% УРОНА И +3 ЩИТА!</div>` : ''}
       ${result.vipCaptured > 0 && hero.vip && hero.vip.name !== 'Ничего' ? `<div class="ferrari-trophy-pill">⭐ ${hero.vip.name} ПОЙМАН!</div>` : ''}
 
       <div class="result-stats">

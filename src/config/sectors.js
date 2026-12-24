@@ -273,9 +273,9 @@ export const SECTORS = [
   {
     id: 's_bufet',
     code: 'БОНУС',
-    name: 'Алкобуфет Шашлычная',
+    name: 'Алкобуфет',
     subtitle: 'Подкрепление перед боссом',
-    zoneTag: 'СРЕТЕНКА, 36',
+    zoneTag: 'АЛКОБУФЕТ',
     accent: '#F59E0B',
     accent2: '#EF4444',
     isBonus: true,

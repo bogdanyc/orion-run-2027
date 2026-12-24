@@ -1,5 +1,5 @@
 import { getHeroById, HEROES } from '../config/heroes.js?v=202707';
-import { HERO_ENDINGS, FINAL_TEAM_TOAST } from '../config/dialogues.js?v=202710';
+import { HERO_ENDINGS, FINAL_TEAM_TOAST } from '../config/dialogues.js?v=202711';
 import { getAssetUrl } from '../assets/sprites.js';
 import { sound } from '../audio/sound.js';
 
